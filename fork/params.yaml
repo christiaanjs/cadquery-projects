@@ -1,0 +1,78 @@
+# All dimensions in mm, angles in degrees, forces in N, stresses in MPa.
+# Frame: steerer axis = +Z (up), +X = forward (direction of travel), +Y = left. Origin on the
+# steerer axis at the crown-race seat plane (z = 0). Everything is built in this steerer frame;
+# the head angle does not matter for the fork-only tests.
+# Items marked ASSUMPTION are not in the brief: they were needed to close the geometry
+# and are listed in the README. Change them freely; they are not part of the agreed baseline.
+
+variant: unicrown          # crowned | unicrown
+
+steerer:
+  od: 28.6
+  length: 350              # uncut tube length (informational)
+  cut_length: 250          # length actually used, measured from the lower end
+  wall_lower: 2.5          # over the bottom `lower_len`
+  lower_len: 120
+  taper_len: 50            # linear taper wall_lower -> wall_upper
+  wall_upper: 2.0
+
+blades:
+  od: 31.8
+  wall: 1.4                # options: 1.2, 1.4
+  wall_options: [1.2, 1.4]
+
+geometry:
+  axle_to_crown: 405       # axle centre to crown-race seat plane, measured along the steerer axis
+  offset: 55               # perpendicular distance, steerer axis to axle
+  hub_width: 100           # thru-axle hub, dropout inner faces 100 apart
+  axle_diameter: 12
+  tyre_width: 55           # 700c x 55
+  tyre_clearance: 6        # ASSUMPTION: radial clearance tyre -> blade inner surface
+
+dropout:
+  plug_length: 30          # ASSUMPTION: solid plug above the axle line (along the blade)
+  below_axle: 14           # ASSUMPTION: plug extends this far below the axle line
+
+bearings:
+  spacing: 150             # lower to upper headset bearing, centre to centre
+  lower_offset: 14         # ASSUMPTION: crown-race seat plane to lower bearing centre
+  width: 10                # ASSUMPTION: axial width of the constrained band on the steerer
+
+crowned:                   # machined Ti crown, steerer + blades welded in
+  crown_height: 28         # ASSUMPTION: block height below the seat plane
+  boss_wall: 4             # ASSUMPTION: material around the blade / steerer sockets
+  bridge_depth: 36         # ASSUMPTION: fore-aft depth of the hollow box bridge between bosses
+  bridge_wall: 4           # ASSUMPTION
+  blade_insert: 20         # ASSUMPTION: blade tube insertion depth into the crown
+
+unicrown:
+  bend_radius: 110         # centreline radius of the blade bend
+  plate_thickness: 8       # bridging plate between blades and steerer
+  plate_half_width: 26     # ASSUMPTION: plate half extent in Y and X (stadium/obround)
+  race_ring_od: 34         # ASSUMPTION: welded crown-race seat ring
+  race_ring_height: 10     # ASSUMPTION
+  solid_end_margin: 3      # ASSUMPTION: bore stops where the blade clears the steerer by this much
+
+disc:
+  rotor_diameter: 160
+  caliper_angle: 135       # ASSUMPTION: caliper position, degrees from forward about the axle (behind/above)
+  mount_radius: 72         # ASSUMPTION: distance axle -> centre of the tab mounting face
+  tab_length: 30           # ASSUMPTION: tab extension behind the blade surface
+  tab_width: 24            # ASSUMPTION
+  tab_height: 30           # ASSUMPTION
+  tab_thickness_y: 10      # ASSUMPTION
+
+wheel:
+  rolling_radius: 358      # ASSUMPTION: 700c x 55 rolling radius, for the disc brake torque
+
+haz:
+  width: 10                # +/- this distance either side of every weld line
+
+thinning:
+  factor: 0.12             # outer wall of unicrown bends is (1 - factor) * nominal
+
+mesh:
+  size_far: 4.0            # element size away from welds (mm)
+  size_weld: 1.6           # element size near weld lines / bends
+  refine_dist: 14          # distance over which size_weld applies around weld lines
+  order: 2                 # quadratic tetrahedra

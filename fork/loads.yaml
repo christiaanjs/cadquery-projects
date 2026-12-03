@@ -1,0 +1,20 @@
+# !!! PLACEHOLDER LOADS !!!
+# I could not obtain ISO 4210-6 (it is paywalled; the ANSI preview host was not reachable from the
+# session). The numbers below are round placeholders chosen only so that variants can be COMPARED.
+# They are NOT the standard's values and must not be quoted as such. Replace them with the forces
+# from the clause for front-fork static bending / brake-torque tests of the edition you work to
+# (ISO 4210-6:2023 lists "5.3 Front fork - static bending test" and "5.6 forks for hub or disc brakes").
+placeholder: true
+cases:
+  static_bending:
+    description: Fore-aft static bending, force at the axle (forward direction), shared equally by both dropouts
+    axle_force_N: 1000         # PLACEHOLDER
+    axle_direction: [1, 0, 0]
+  braking:
+    description: Braking, rearward force at the axle, shared equally by both dropouts
+    axle_force_N: 1000         # PLACEHOLDER
+    axle_direction: [-1, 0, 0]
+  disc_brake:
+    description: Disc braking - tyre braking force F reacts rearward at the axle; caliper reaction F*R_wheel/r_pad acts tangentially at the post/flat mount
+    tyre_braking_force_N: 1000 # PLACEHOLDER
+    pad_effective_radius: 72   # ASSUMPTION: friction radius of a 160 mm rotor

@@ -16,14 +16,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "numpy", "scipy", "pyyaml", "gmsh", "meshio", "pyvista", "matplotlib"]
 pyvista = ["pyvista", "numpy"]
+fork = ["numpy", "scipy", "pyyaml", "gmsh", "meshio", "pyvista", "matplotlib"]
 
 [project.scripts]
 cqp = "cqp.cli:main"
 
 [tool.setuptools]
-packages = ["cqp"]
+packages = ["cqp", "forkfea"]
 
 [tool.ruff]
 line-length = 100

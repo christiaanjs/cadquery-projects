@@ -1,0 +1,22 @@
+# E in MPa, density in kg/m^3, yield/UTS in MPa
+ti_cwsr:
+  name: Ti-3Al-2.5V CWSR
+  E: 100000
+  nu: 0.30
+  density: 4480
+  yield: 725
+  uts: 860
+ti_annealed:               # used in the weld HAZ bands
+  name: Ti-3Al-2.5V annealed (HAZ)
+  E: 100000
+  nu: 0.30
+  density: 4480
+  yield: 485
+  uts: 620
+steel_4130:                # only for the steel comparison model
+  name: 4130 steel (reference)
+  E: 205000
+  nu: 0.29
+  density: 7850
+  yield: null
+  uts: null

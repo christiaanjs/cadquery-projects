@@ -1,0 +1,72 @@
+"""Load params.yaml / materials.yaml / loads.yaml with dotted-path overrides."""
+
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+from types import SimpleNamespace
+
+import yaml
+
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "fork"
+
+
+class NS(SimpleNamespace):
+    """Recursive attribute-access view of a dict (keeps the dict for dumping)."""
+
+    def to_dict(self) -> dict:
+        return {k: (v.to_dict() if isinstance(v, NS) else v) for k, v in vars(self).items()}
+
+    def __getitem__(self, k):
+        return getattr(self, k)
+
+
+def _wrap(d):
+    if isinstance(d, dict):
+        return NS(**{k: _wrap(v) for k, v in d.items()})
+    return d
+
+
+def _coerce(text: str):
+    return yaml.safe_load(text)
+
+
+def load_yaml(name: str, config_dir: Path | None = None) -> dict:
+    with open((config_dir or CONFIG_DIR) / name) as f:
+        return yaml.safe_load(f)
+
+
+def load_params(overrides: dict | None = None, config_dir: Path | None = None) -> NS:
+    """overrides: {"blades.wall": 1.2, "variant": "crowned", ...}"""
+    raw = copy.deepcopy(load_yaml("params.yaml", config_dir))
+    for key, val in (overrides or {}).items():
+        if val is None:
+            continue
+        node = raw
+        parts = key.split(".")
+        for p in parts[:-1]:
+            node = node[p]
+        if parts[-1] not in node:
+            raise KeyError(f"unknown parameter {key!r}")
+        node[parts[-1]] = _coerce(val) if isinstance(val, str) else val
+    P = _wrap(raw)
+    validate(P)
+    return P
+
+
+def validate(P: NS) -> None:
+    if P.variant not in ("crowned", "unicrown"):
+        raise ValueError(f"variant must be crowned|unicrown, got {P.variant!r}")
+    if P.blades.wall >= P.blades.od / 2:
+        raise ValueError("blade wall larger than radius")
+    if P.blades.wall not in P.blades.wall_options:
+        # allowed, but flagged: the brief lists 1.2 and 1.4 only
+        print(f"note: blade wall {P.blades.wall} is not one of {P.blades.wall_options}")
+
+
+def load_materials(config_dir: Path | None = None) -> NS:
+    return _wrap(load_yaml("materials.yaml", config_dir))
+
+
+def load_loads(config_dir: Path | None = None) -> NS:
+    return _wrap(load_yaml("loads.yaml", config_dir))
