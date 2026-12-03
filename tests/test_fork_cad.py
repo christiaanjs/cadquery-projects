@@ -1,0 +1,72 @@
+"""Milestone 2: CAD builds, matches the parameters, and exports STEP."""
+
+import numpy as np
+import pytest
+
+from forkfea.cad import build_fork, export_step
+from forkfea.params import load_materials, load_params
+
+
+@pytest.fixture(scope="module", params=["crowned", "unicrown"])
+def cad(request):
+    return build_fork(load_params({"variant": request.param}))
+
+
+def test_single_valid_solid(cad):
+    assert cad.body.isValid()
+    assert len(cad.body.Solids()) == 1
+    assert cad.volume_mm3 > 0
+
+
+def test_dimensions_follow_params(cad):
+    P = cad.P
+    bb = cad.body.BoundingBox()
+    # steerer: cut length, top of the body
+    assert bb.zmax == pytest.approx(cad.L.z_st, abs=1e-3)
+    assert cad.L.z_st - cad.L.z_sb == pytest.approx(P.steerer.cut_length)
+    # dropout plugs: flat inner faces hub_width apart; axle line at axle_to_crown below the seat plane
+    pl, pr = cad.parts["dropout_L"].BoundingBox(), cad.parts["dropout_R"].BoundingBox()
+    assert pl.ymin - pr.ymax == pytest.approx(P.geometry.hub_width, abs=1e-3)
+    A = cad.L.A
+    assert A[2] == pytest.approx(-P.geometry.axle_to_crown)
+    assert A[0] == pytest.approx(P.geometry.offset)
+    # tyre clearance at the blade inner surface
+    assert cad.L.y_b - cad.L.R_bo >= P.geometry.tyre_width / 2 + P.geometry.tyre_clearance - 1e-9
+
+
+def test_weld_lines_present(cad):
+    names = set(cad.welds)
+    assert {"blade_L_dropout", "blade_R_dropout", "tab_blade"} <= names
+    if cad.L.variant == "crowned":
+        assert {"steerer_crown", "blade_L_crown", "blade_R_crown"} <= names
+    else:
+        assert {"ring_steerer", "blade_L_steerer", "blade_R_steerer", "blade_L_plate"} <= names
+
+
+def test_wall_changes_volume():
+    v = {w: build_fork(load_params({"variant": "crowned", "blades.wall": w})).volume_mm3 for w in (1.2, 1.4)}
+    assert v[1.4] > v[1.2]
+
+
+def test_bend_radius_changes_shape():
+    z = {}
+    for R in (90, 130):
+        c = build_fork(load_params({"variant": "unicrown", "unicrown.bend_radius": R}))
+        z[R] = c.L.s_end
+    assert z[90] > z[130] or z[90] < z[130]  # different straight length
+    assert z[90] != pytest.approx(z[130])
+
+
+def test_step_export(tmp_path, cad):
+    p = export_step(cad, tmp_path / "f.step")
+    assert p.stat().st_size > 10_000
+    import cadquery as cq
+
+    back = cq.importers.importStep(str(p)).val()
+    assert back.Volume() == pytest.approx(cad.volume_mm3, rel=1e-3)
+
+
+def test_mass_is_reported(cad):
+    m = cad.mass_kg(load_materials().ti_cwsr.density)
+    assert 0.5 < m < 1.6  # sanity band only
+    assert np.isfinite(m)

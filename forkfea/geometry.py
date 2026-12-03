@@ -47,6 +47,7 @@ class Layout:
     R_bend: float = 0.0
     beta: float = 0.0
     theta_bore: float = 0.0  # arc angle where the bore stops
+    y_end: float = 0.0
     z_apex: float = 0.0
     delta: float = 0.0  # bore eccentricity at bends (wall thinning)
     # crown
@@ -99,31 +100,31 @@ def make_layout(P) -> Layout:
         alpha = np.arctan2(g.offset, z_mid - z_ax)
         d0 = np.array([-np.sin(alpha), 0.0, np.cos(alpha)])
         A = np.array([g.offset, y_b, z_ax])
-        z_top_b = -h_c + P.crowned.blade_insert
+        z_top_b = 0.0  # blade tube ends flush with the crown top
         s_end = (z_top_b - z_ax) / np.cos(alpha)
         z_sb = -h_c
         L = Layout(P, "crowned", r_so, R_bo, R_bi, y_b, z_sb, z_sb + st.cut_length, 0, 0, A, d0,
                    alpha, s_plug, s_end, h_c=h_c)
     else:
         R = P.unicrown.bend_radius
-        cb = 1 - y_b / R
+        y_end = P.unicrown.plate_thickness / 2  # blades are mitred on the faces of the web plate
+        cb = 1 - (y_b - y_end) / R
         if not -1 < cb < 1:
             raise ValueError("bend radius too small for the blade spacing")
         beta = np.arccos(cb)
-        t_p = P.unicrown.plate_thickness
-        z_apex = -t_p / 2 - R_bo / np.sin(beta)
+        z_apex = -R_bo / np.sin(beta)  # top of the mitre ellipse sits on the seat plane z = 0
         alpha = np.arctan2(g.offset, z_apex - z_ax)
         d0 = np.array([-np.sin(alpha), 0.0, np.cos(alpha)])
         A = np.array([g.offset, y_b, z_ax])
         L_tot = (z_apex - z_ax) / np.cos(alpha)
         s_end = L_tot - R * np.sin(beta)
         y_clear = r_so + R_bo + P.unicrown.solid_end_margin
-        cbb = 1 - (y_b - y_clear) / R
+        cbb = 1 - (y_b - y_clear) / R  # bore stops where the blade clears the steerer
         theta_bore = beta if cbb <= np.cos(beta) else np.arccos(min(1.0, cbb))
         z_sb = z_apex - R_bo / np.sin(beta)
         L = Layout(P, "unicrown", r_so, R_bo, R_bi, y_b, z_sb, z_sb + st.cut_length, 0, 0, A, d0,
                    alpha, s_plug, s_end, R_bend=R, beta=beta, theta_bore=theta_bore,
-                   z_apex=z_apex, delta=P.thinning.factor * b.wall)
+                   z_apex=z_apex, delta=P.thinning.factor * b.wall, y_end=y_end)
         L.h_c = -z_sb
     L.z_lb = P.bearings.lower_offset
     L.z_ub = L.z_lb + P.bearings.spacing

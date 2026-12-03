@@ -49,6 +49,13 @@ def box_tube(b: float, h: float, w: float, name="box") -> Section:
     return Section(A, Iy, Iz, J, b / 2, h / 2, 1 / (2 * Am * w), name)
 
 
+def rect(bx: float, hz: float, name="rect") -> Section:
+    """Solid rectangle, bx along local y, hz along local z."""
+    a, c = max(bx, hz), min(bx, hz)
+    J = a * c**3 * (1 / 3 - 0.21 * (c / a) * (1 - c**4 / (12 * a**4)))
+    return Section(bx * hz, bx * hz**3 / 12, hz * bx**3 / 12, J, bx / 2, hz / 2, c / 2 / J, name)
+
+
 def rigidify(s: Section, k=1e4, name=None) -> Section:
     return Section(s.A * k, s.Iy * k, s.Iz * k, s.J * k, s.cy, s.cz, s.tau_k / k, name or s.name)
 
@@ -279,13 +286,18 @@ def build_fork_beam(P, mat, L: Layout | None = None, with_tab=True) -> ForkBeam:
             boss = tube(2 * (R_bo + bw), bw + bl.wall, "boss")
             top = A + s_mid * d0
             fr.add(A + s_bot * d0, top, rigidify(boss, 1.0), "crown", n=2)
-            # hollow box bridge to the steerer axis
+            # solid bridge between the bosses: rigid steerer-boss and blade-boss zones, free span between
             c = P.crowned
-            bridge = box_tube(c.bridge_depth, L.h_c, c.bridge_wall, "bridge")
+            bridge = rect(c.bridge_depth, L.h_c, "bridge")
+            y_s = r_so + bw  # end of the steerer boss
+            y_bb = sign * (abs(top[1]) - (R_bo + bw))  # start of the blade boss
             n_s = fr.node([0, 0, z_mid])
             n_top = fr.node(top)
-            fr.elems.append(Elem(n_top, n_s, bridge, "crown", ref=(0, 0, 1)))
-            # y-extent steps: add intermediate node on bridge for resolution
+            n1 = fr.node([top[0], sign * y_s, z_mid])
+            n2 = fr.node([top[0], y_bb, z_mid])
+            fr.elems.append(Elem(n_s, n1, rigidify(bridge, 1.0), "crown", ref=(0, 0, 1)))
+            fr.elems.append(Elem(n1, n2, bridge, "crown", ref=(0, 0, 1)))
+            fr.elems.append(Elem(n2, n_top, rigidify(bridge, 1.0), "crown", ref=(0, 0, 1)))
         else:
             fr.add(p_plug, L.arc_start(sign), sec_blade, "blade", n=n_seg(L.s_end - L.s_plug))
             nth = max(2, int(np.ceil(np.degrees(L.theta_bore) / 5.0)))
@@ -298,7 +310,11 @@ def build_fork_beam(P, mat, L: Layout | None = None, with_tab=True) -> ForkBeam:
             for a, b in zip(pts[:-1], pts[1:]):
                 fr.add(a, b, stub, "crown")
             ids_blade[side] = fr.node(pts[-1])
-            assert np.linalg.norm(pts[-1] - np.array([0, 0, L.z_apex])) < 1e-6, pts[-1]
+            assert np.linalg.norm(pts[-1] - np.array([0, sign * L.y_end, L.z_apex])) < 1e-6, pts[-1]
+            # web plate: short stiff link from the mitre to the steerer axis
+            fr.elems.append(Elem(fr.node(pts[-1]), fr.node([0, 0, L.z_apex]),
+                                 rigidify(rect(P.crowned.bridge_depth, 2 * R_bo), 1.0, "plate"),
+                                 "crown", ref=(0, 0, 1)))
 
     # ---- disc tab ------------------------------------------------------------------------
     tab_node = None

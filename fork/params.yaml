@@ -30,28 +30,28 @@ geometry:
   tyre_clearance: 6        # ASSUMPTION: radial clearance tyre -> blade inner surface
 
 dropout:
-  plug_length: 30          # ASSUMPTION: solid plug above the axle line (along the blade)
-  below_axle: 14           # ASSUMPTION: plug extends this far below the axle line
+  plug_length: 20          # ASSUMPTION: solid plug above the axle line (along the blade)
+  below_axle: 12           # ASSUMPTION: plug extends this far below the axle line
 
 bearings:
   spacing: 150             # lower to upper headset bearing, centre to centre
   lower_offset: 14         # ASSUMPTION: crown-race seat plane to lower bearing centre
   width: 10                # ASSUMPTION: axial width of the constrained band on the steerer
 
-crowned:                   # machined Ti crown, steerer + blades welded in
-  crown_height: 28         # ASSUMPTION: block height below the seat plane
-  boss_wall: 4             # ASSUMPTION: material around the blade / steerer sockets
-  bridge_depth: 36         # ASSUMPTION: fore-aft depth of the hollow box bridge between bosses
-  bridge_wall: 4           # ASSUMPTION
-  blade_insert: 20         # ASSUMPTION: blade tube insertion depth into the crown
+crowned:                   # machined Ti crown, steerer + blades welded in (blade sockets run the full crown height)
+  crown_height: 24         # ASSUMPTION: block height below the seat plane
+  boss_wall: 3             # ASSUMPTION: material around the blade / steerer sockets
+  bridge_depth: 30         # ASSUMPTION: fore-aft depth of the solid bridge between the bosses
 
 unicrown:
   bend_radius: 110         # centreline radius of the blade bend
-  plate_thickness: 8       # bridging plate between blades and steerer
-  plate_half_width: 26     # ASSUMPTION: plate half extent in Y and X (stadium/obround)
-  race_ring_od: 34         # ASSUMPTION: welded crown-race seat ring
-  race_ring_height: 10     # ASSUMPTION
+  plate_thickness: 8       # web plate sandwiched between the two mitred blade ends; steerer passes through it
   solid_end_margin: 3      # ASSUMPTION: bore stops where the blade clears the steerer by this much
+
+race_seat:                 # crown-race seat: integral boss (crowned) / welded ring (unicrown)
+  od: 34                   # ASSUMPTION
+  height: 10               # ASSUMPTION: above the seat plane z = 0
+  embed: 12                # ASSUMPTION: ring penetrates this far below z = 0 (sits down into the blade V so it can be welded to it)
 
 disc:
   rotor_diameter: 160
@@ -59,8 +59,8 @@ disc:
   mount_radius: 72         # ASSUMPTION: distance axle -> centre of the tab mounting face
   tab_length: 30           # ASSUMPTION: tab extension behind the blade surface
   tab_width: 24            # ASSUMPTION
-  tab_height: 30           # ASSUMPTION
-  tab_thickness_y: 10      # ASSUMPTION
+  tab_height: 24           # ASSUMPTION
+  tab_thickness_y: 6      # ASSUMPTION
 
 wheel:
   rolling_radius: 358      # ASSUMPTION: 700c x 55 rolling radius, for the disc brake torque

@@ -1,0 +1,272 @@
+"""Milestone 2: parametric CAD (CadQuery) for both crown variants.
+
+build_fork(P) -> ForkCAD with the fused solid, the individual parts, weld-line polylines and the
+analytic region definitions the mesher needs.  Everything derives from the Layout / params.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import cadquery as cq
+import numpy as np
+
+from .geometry import Layout, disc_tab, make_layout
+
+V = lambda p: cq.Vector(*[float(x) for x in p])  # noqa: E731
+Z = np.array([0.0, 0, 1])
+Y = np.array([0.0, 1, 0])
+
+
+def cyl(p0, d, r, h):
+    return cq.Solid.makeCylinder(r, h, V(p0), V(d))
+
+
+def box(c, size):
+    c, size = np.asarray(c, float), np.asarray(size, float)
+    return cq.Solid.makeBox(*size, V(c - size / 2))
+
+
+def revolve_circle(centre, normal, r, axis_pt, axis_dir, deg):
+    w = cq.Wire.makeCircle(r, V(centre), V(normal))
+    return cq.Solid.revolve(w, [], deg, V(axis_pt), V(np.asarray(axis_pt) + axis_dir))
+
+
+def fuse(*shapes):
+    r = shapes[0]
+    for s in shapes[1:]:
+        r = r.fuse(s)
+    return r.clean()
+
+
+@dataclass
+class ForkCAD:
+    P: object
+    L: Layout
+    body: cq.Shape
+    parts: dict
+    welds: dict  # name -> (N,3) polyline points
+    volume_mm3: float
+    notes: list = field(default_factory=list)
+
+    def mass_kg(self, density_kg_m3: float) -> float:
+        return self.volume_mm3 * 1e-9 * density_kg_m3
+
+
+# ------------------------------------------------------------------------------------------
+
+
+def _steerer(L: Layout):
+    st = L.P.steerer
+    outer = cyl([0, 0, L.z_sb], Z, L.r_so, L.z_st - L.z_sb)
+    r0, r1 = L.r_so - st.wall_lower, L.r_so - st.wall_upper
+    pts = [(0, L.z_sb - 1), (r0, L.z_sb - 1), (r0, L.z_sb + st.lower_len),
+           (r1, L.z_sb + st.lower_len + st.taper_len), (r1, L.z_st + 1), (0, L.z_st + 1)]
+    bore = cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    return outer, bore
+
+
+def _halfspace_y(sign, y0, big=1200.0):
+    """Huge box occupying y >= y0 (sign=+1) or y <= -y0 (sign=-1); generous in x and z."""
+    c = np.array([0.0, sign * (y0 + big / 2), -big / 4])
+    return box(c, [big, big, big])
+
+
+def _blade(L: Layout, sign: int):
+    """Returns (outer_solid_without_bore, hollow_blade, plug)."""
+    P = L.P
+    A, d0, e_in = L.side(sign)
+    R_bo, R_bi = L.R_bo, L.R_bi
+    s_plug, s_end = L.s_plug, L.s_end
+    hub2 = P.geometry.hub_width / 2
+
+    outer_parts = [cyl(A + s_plug * d0, d0, R_bo, s_end - s_plug)]
+    bore_parts = [cyl(A + s_plug * d0, d0, R_bi, s_end - s_plug)]
+    if L.variant == "unicrown":
+        Ps = L.arc_start(sign)
+        R = L.R_bend
+        C = Ps + R * e_in
+        n = np.cross(d0, e_in)
+        outer_parts.append(revolve_circle(Ps, d0, R_bo, C, n, np.degrees(L.beta)))
+        e_out = -e_in
+        bore_parts.append(revolve_circle(Ps + L.delta * e_out, d0, R_bi, C, n, np.degrees(L.theta_bore)))
+        T = L.arc_tangent(L.beta, sign)
+        Pe = L.arc_point(L.beta, sign)
+        ext = R_bo / np.tan(L.beta) + 4.0
+        outer_parts.append(cyl(Pe - 0.0 * T, T, R_bo, ext))
+        outer = fuse(*outer_parts).intersect(_halfspace_y(sign, L.y_end))
+    else:
+        outer = fuse(*outer_parts)
+    bore = fuse(*bore_parts) if len(bore_parts) > 1 else bore_parts[0]
+    hollow = outer.cut(bore)
+
+    plug = cyl(A - P.dropout.below_axle * d0, d0, R_bo, s_plug + P.dropout.below_axle)
+    plug = plug.cut(_halfspace_y(-sign, -hub2))  # flat inner face at the hub width
+    a0 = np.array([A[0], sign * (hub2 - 2.0), A[2]])
+    axle = cyl(a0, sign * Y, P.geometry.axle_diameter / 2, 60)
+    plug = plug.cut(axle)
+    return outer, hollow, plug
+
+
+def _crowned(L: Layout):
+    P, c = L.P, L.P.crowned
+    bw, h_c, y_b = c.boss_wall, c.crown_height, L.y_b
+    boss_s = cyl([0, 0, -h_c], Z, L.r_so + bw, h_c)
+    seat = cyl([0, 0, 0], Z, P.race_seat.od / 2, P.race_seat.height)
+    bridge = box([0, 0, -h_c / 2], [c.bridge_depth, 2 * y_b, h_c])
+    slab = box([0, 0, -h_c / 2], [400, 400, h_c])
+    bosses, sockets = [], []
+    for sign in (+1, -1):
+        A, d0, _ = L.side(sign)
+        s_a = (-h_c - 2 - A[2]) / d0[2]
+        boss = cyl(A + s_a * d0, d0, L.R_bo + bw, 2 * h_c / d0[2] + 10).intersect(slab)
+        bosses.append(boss)
+        sockets.append(cyl(A + s_a * d0, d0, L.R_bo, L.s_end - s_a + 5))
+    crown = fuse(boss_s, seat, bridge, *bosses)
+    for s in sockets:
+        crown = crown.cut(s)
+    return crown
+
+
+def _unicrown_extras(L: Layout):
+    P = L.P
+    t_p = P.unicrown.plate_thickness
+    rs = P.race_seat
+    plate = (cq.Workplane("XZ").center(0, L.z_apex).ellipse(L.R_bo, L.R_bo / np.sin(L.beta))
+             .extrude(t_p / 2, both=True).val())
+    ring = cyl([0, 0, -rs.embed], Z, rs.od / 2, rs.height + rs.embed)
+    return plate, ring
+
+
+def _tab(L: Layout):
+    P = L.P
+    tb = disc_tab(L)
+    face, bp = tb["face"], tb["blade_point"]
+    sx = bp[0] - face[0]
+    c = np.array([face[0] + sx / 2, L.y_b, face[2]])
+    return box(c, [sx, P.disc.tab_thickness_y, P.disc.tab_height]), tb
+
+
+# ------------------------------------------------------------------------------------------
+# weld lines
+
+
+def _shell(shape):
+    return cq.Compound.makeCompound(shape.Faces())
+
+
+def edge_welds(body, a, b, n=40, tol=0.02):
+    """Sample the edges of the fused body that lie on the boundary surfaces of both parts a and b
+    (every one of 5 probe points along the edge must be within tol of both shells)."""
+    sa, sb = _shell(a), _shell(b)
+    pts = []
+    for e in body.Edges():
+        ok = True
+        for u in (0.0, 0.25, 0.5, 0.75, 1.0):
+            p = e.positionAt(u)
+            probe = cq.Vertex.makeVertex(p.x, p.y, p.z)
+            if probe.distance(sa) > tol or probe.distance(sb) > tol:
+                ok = False
+                break
+        if ok:
+            pts.append(np.array([[q.x, q.y, q.z] for q in (e.positionAt(u) for u in np.linspace(0, 1, n))]))
+    return np.vstack(pts) if pts else np.zeros((0, 3))
+
+
+def circle_pts(centre, normal, r, n=72):
+    normal = np.asarray(normal, float) / np.linalg.norm(normal)
+    e1 = np.cross(normal, [1, 0, 0]) if abs(normal[0]) < 0.9 else np.cross(normal, [0, 1, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(normal, e1)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return np.asarray(centre) + r * (np.outer(np.cos(t), e1) + np.outer(np.sin(t), e2))
+
+
+def tube_plane_ring(A, d0, R, z_plane, n=72):
+    """Where a tilted cylinder (axis through A, direction d0, radius R) meets the plane z = z_plane."""
+    e1 = np.cross(d0, [0, 1, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(d0, e1)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    off = R * (np.outer(np.cos(t), e1) + np.outer(np.sin(t), e2))
+    s = (z_plane - A[2] - off[:, 2]) / d0[2]
+    return A + off + np.outer(s, d0)
+
+
+def _inside_cyl(pts, r, z0, z1, tol=0.05):
+    rr = np.hypot(pts[:, 0], pts[:, 1])
+    return (rr < r - tol) & (pts[:, 2] > z0 + tol) & (pts[:, 2] < z1 - tol)
+
+
+# ------------------------------------------------------------------------------------------
+
+
+def build_fork(P, L: Layout | None = None) -> ForkCAD:
+    L = L or make_layout(P)
+    notes = []
+    steer_outer, steer_bore = _steerer(L)
+    parts: dict[str, cq.Shape] = {"steerer": steer_outer.cut(steer_bore)}
+    welds: dict[str, np.ndarray] = {}
+    blades, plugs, outers = {}, {}, {}
+    for sign, s in ((+1, "L"), (-1, "R")):
+        outers[s], blades[s], plugs[s] = _blade(L, sign)
+        parts[f"blade_{s}"] = blades[s]
+        parts[f"dropout_{s}"] = plugs[s]
+        A, d0, _ = L.side(sign)
+        welds[f"blade_{s}_dropout"] = circle_pts(A + L.s_plug * d0, d0, L.R_bo)
+
+    tab, tb = _tab(L)
+    parts["tab"] = tab
+    pending = [("tab_blade", tab, outers["L"])]
+
+    solids = [steer_outer, *blades.values(), *plugs.values(), tab]
+    if L.variant == "crowned":
+        crown = _crowned(L)
+        parts["crown"] = crown
+        solids.append(crown)
+        h_c = L.h_c
+        welds["steerer_crown"] = circle_pts([0, 0, -h_c], Z, L.r_so)
+        for sign, s in ((+1, "L"), (-1, "R")):
+            A, d0, _ = L.side(sign)
+            welds[f"blade_{s}_crown"] = tube_plane_ring(A, d0, L.R_bo, -h_c)
+    else:
+        plate, ring = _unicrown_extras(L)
+        parts["plate"], parts["race_ring"] = plate, ring
+        solids += [plate, ring]
+        rs = P.race_seat
+        welds["ring_steerer"] = circle_pts([0, 0, rs.height], Z, L.r_so)
+        t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+        for sign, s in ((+1, "L"), (-1, "R")):
+            # mitre seam blade/plate (ellipse on the plate face), minus the part buried in the steerer
+            ell = np.c_[L.R_bo * np.cos(t), np.full_like(t, sign * L.y_end),
+                        L.z_apex + L.R_bo / np.sin(L.beta) * np.sin(t)]
+            ell = ell[~_inside_cyl(ell, L.r_so, L.z_sb, L.z_st)]
+            welds[f"blade_{s}_plate"] = ell
+            # blade tube / steerer saddle
+            pending += [(f"blade_{s}_steerer", outers[s], steer_outer), (f"ring_blade_{s}", ring, outers[s])]
+
+    body = fuse(*solids).cut(steer_bore)
+    for name, a, b in pending:
+        welds[name] = edge_welds(body, a, b)
+    # drop weld points buried inside the steerer / ring (not exposed)
+    for k, pts in list(welds.items()):
+        if len(pts) == 0:
+            notes.append(f"weld {k}: empty section (dropped)")
+            del welds[k]
+            continue
+        if k not in ("steerer_crown", "ring_steerer"):
+            keep = ~_inside_cyl(pts, L.r_so, L.z_sb, L.z_st)
+            welds[k] = pts[keep]
+            if len(welds[k]) == 0:
+                notes.append(f"weld {k}: fully buried (dropped)")
+                del welds[k]
+    vol = sum(s.Volume() for s in body.Solids())
+    return ForkCAD(P, L, body, parts, welds, vol, notes)
+
+
+def export_step(cad: ForkCAD, path):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    cq.exporters.export(cq.Workplane(obj=cad.body), str(path))
+    return path
+
