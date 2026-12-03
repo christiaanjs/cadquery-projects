@@ -182,7 +182,7 @@ class Frame:
         f = kl @ (T @ self.u[idx])
         s = e.sec
         out = []
-        for off, sgn in ((0, -1.0), (6, 1.0)):
+        for off in (0, 6):
             N, My, Mz, Tq = f[off + 0], f[off + 4], f[off + 5], f[off + 3]
             sig_b = abs(Mz) * s.cy / s.Iz + abs(My) * s.cz / s.Iy
             sig = abs(N) / s.A + sig_b
@@ -230,7 +230,7 @@ def build_fork_beam(P, mat, L: Layout | None = None, with_tab=True) -> ForkBeam:
     L = L or make_layout(P)
     fr = Frame(mat.E, mat.nu, mat.density)
     st, bl = P.steerer, P.blades
-    r_so, R_bo, R_bi = L.r_so, L.R_bo, L.R_bi
+    r_so, R_bo = L.r_so, L.R_bo
     axle = {}
     ids_blade = {}
 
