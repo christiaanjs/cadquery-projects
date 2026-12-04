@@ -1,5 +1,7 @@
 """Milestone 3: mesh classification, ccx input, and beam-vs-solid agreement (coarse mesh, slow)."""
 
+import shutil
+
 import numpy as np
 import pytest
 
@@ -8,6 +10,8 @@ from forkfea.cad import build_fork
 from forkfea.mesh import densify, mesh_fork
 from forkfea.params import load_loads, load_materials, load_params
 from forkfea.solve import solve_case, von_mises, write_inp
+
+pytestmark = pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) not installed")
 
 
 def test_densify_respects_jumps():
