@@ -95,6 +95,10 @@ def summarize(r: dict, mats):
                 bend_vm=bend["peak_vm"] if bend else None, bend_util=bend["utilisation"] if bend else None)
 
 
+def _f(x, fmt):
+    return "n/a" if x is None else format(x, fmt)
+
+
 def run_config(overrides: dict, out_dir, cases=CASES, scale=1.0, material="ti", plots=True, verbose=True,
                keep_mesh=False):
     P = load_params(overrides)
@@ -125,7 +129,7 @@ def run_config(overrides: dict, out_dir, cases=CASES, scale=1.0, material="ti", 
         if verbose:
             print(f"  {tag} {case}: axle {s['axle_defl_mag']:.2f} mm (beam {b['axle_defl_mag']:.2f}, "
                   f"ratio {entry['beam_over_solid']:.2f}); body {entry['body_vm']:.0f} MPa, "
-                  f"HAZ {entry['haz_vm']:.0f} MPa @ {entry['haz_region']} (util {entry['haz_util']:.2f}); "
+                  f"HAZ {_f(entry['haz_vm'], '.0f')} MPa @ {entry['haz_region']} (util {_f(entry['haz_util'], '.2f')}); "
                   f"solve {s['solve_s']:.0f}s", flush=True)
     res["total_s"] = time.time() - t0
     (out_dir / "runs").mkdir(parents=True, exist_ok=True)
