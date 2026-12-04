@@ -97,7 +97,7 @@ def write_inp(mesh: Mesh, cad, mats, loads, case: str, path, material="ti") -> d
             applied["axle_force"] = F
         else:
             Fb = cs.tyre_braking_force_N
-            Fc = Fb * P.wheel.rolling_radius / cs.pad_effective_radius
+            Fc = Fb * P.wheel.torque_arm / cs.pad_effective_radius
             for name in ("dropout_left", "dropout_right"):
                 f.write(f"{ref_id[name][0]}, 1, {-Fb / 2:.6f}\n")
             fc = Fc * tb["tangent"]

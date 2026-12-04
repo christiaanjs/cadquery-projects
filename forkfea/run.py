@@ -102,7 +102,7 @@ def _f(x, fmt):
 def run_config(overrides: dict, out_dir, cases=CASES, scale=1.0, material="ti", plots=True, verbose=True,
                keep_mesh=False):
     P = load_params(overrides)
-    mats, loads = load_materials(), load_loads()
+    mats, loads = load_materials(), load_loads(P.test.bicycle_class)
     out_dir = Path(out_dir)
     tag = tag_of(P)
     wd = out_dir / "work" / tag
@@ -112,7 +112,8 @@ def run_config(overrides: dict, out_dir, cases=CASES, scale=1.0, material="ti", 
     mat = mats.steel_4130 if material == "steel" else mats.ti_cwsr
     res = dict(tag=tag, params=dict(variant=P.variant, wall=P.blades.wall,
                                     bend_radius=(P.unicrown.bend_radius if P.variant == "unicrown" else None)),
-               material=material, scale=scale, mesh=mesh.stats,
+               material=material, scale=scale, mesh=mesh.stats, bicycle_class=loads.bicycle_class,
+               static_bending_N=loads.cases.static_bending.axle_force_N,
                through_wall=through_wall_layers(mesh, cad),
                mass_kg=cad.mass_kg(mat.density), mesh_s=time.time() - t0, cases={})
     for case in cases:

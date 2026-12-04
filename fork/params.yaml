@@ -22,7 +22,7 @@ blades:
   wall_options: [1.2, 1.4]
 
 geometry:
-  axle_to_crown: 405       # axle centre to crown-race seat plane, measured along the steerer axis
+  axle_to_crown: 410       # axle centre to crown-race seat plane, measured along the steerer axis
   offset: 55               # perpendicular distance, steerer axis to axle
   hub_width: 100           # thru-axle hub, dropout inner faces 100 apart
   axle_diameter: 12
@@ -63,7 +63,7 @@ disc:
   tab_thickness_y: 6      # ASSUMPTION
 
 wheel:
-  rolling_radius: 358      # ASSUMPTION: 700c x 55 rolling radius, for the disc brake torque
+  torque_arm: 368          # mm, disc/hub brake test torque arm for 700c (user-supplied, TBIS 4210-6:2025; UNVERIFIED vs ISO)
   bead_seat_diameter: 622  # 700c / ISO 622 rim bead seat (tyre section only, for the clearance view)
   tyre_section_half_angle_deg: 40   # ASSUMPTION: angular half-extent of the tyre arc drawn over the crown
 
@@ -84,3 +84,6 @@ post:
                            # (the bonded sharp weld toe is a stress singularity: the raw peak never converges)
   exclude_mm: 8            # elements within this distance of a constraint / load application are left out of the
                            # reported peak stresses (St. Venant keep-out); the raw peak is reported alongside
+
+test:
+  bicycle_class: city_trekking   # ASSUMPTION: city_trekking | mountain | racing (selects the loads.yaml force set)

@@ -107,22 +107,24 @@ def _label(r):
 def write_report(results_dir, conv_md: str | None = None, steel: dict | None = None):
     results_dir = Path(results_dir)
     runs = write_summary_csvs(results_dir)
-    loads = load_loads()
+    classes = {r.get("bicycle_class") for r in runs} - {None}
+    loads = load_loads(classes.pop() if len(classes) == 1 else None)
     L = []
     a = L.append
     a("# Titanium fork - variant comparison report\n")
-    a("> **Loads are PLACEHOLDERS.** The forces in `fork/loads.yaml` are round numbers, not the values of ISO 4210-6 "
-      "(see README). Absolute stresses and utilisations scale with them; use the tables to *compare variants*, "
-      "not to judge compliance.\n")
+    a("> **Loads are user-supplied and UNVERIFIED against ISO 4210-6.** The forces in `fork/loads.yaml` come from "
+      "TBIS 4210-6:2025 as supplied by the project owner; they have not been checked against a licensed copy of "
+      f"ISO 4210-6:2023. Bicycle class used: **{loads.bicycle_class}**. Pass/fail criteria (ISO 4210-2 cl. 4.9) are "
+      "not applied. Use the tables to *compare variants*, not to judge compliance.\n")
     a("Linear elastic, welds modelled as bonded material, no residual stress, no fatigue assessment. "
       "Utilisation = peak von Mises / yield of the region's material (725 MPa CWSR, 485 MPa annealed HAZ). "
       "Peaks are integration-point values (not extrapolated) and exclude a keep-out zone around constraints "
       "and load introduction (`post.exclude_mm`); `regions.csv` also carries the raw peaks. The bonded weld toe is a "
       "stress singularity, so the *raw* HAZ peak keeps growing with mesh refinement (see Mesh convergence); the "
       "*hot-spot* peak additionally leaves out elements closer than `post.toe_exclude_mm` to the weld line.\n")
-    a(f"Load cases: static_bending {loads.cases.static_bending.axle_force_N} N (placeholder), "
-      f"braking {loads.cases.braking.axle_force_N} N (placeholder), disc_brake: tyre braking force "
-      f"{loads.cases.disc_brake.tyre_braking_force_N} N (placeholder).\n")
+    a(f"Load cases ({loads.bicycle_class}): static_bending {loads.cases.static_bending.axle_force_N} N, "
+      f"braking {loads.cases.braking.axle_force_N} N (assumed equal to static bending), disc_brake: "
+      f"{loads.cases.disc_brake.tyre_braking_force_N} N rearward on the torque arm.\n")
     if not runs:
         a("_No runs found._\n")
     # ---- per case summary tables

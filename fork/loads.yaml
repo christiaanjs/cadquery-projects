@@ -1,20 +1,52 @@
-# !!! PLACEHOLDER LOADS !!!
-# I could not obtain ISO 4210-6 (it is paywalled; the ANSI preview host was not reachable from the
-# session). The numbers below are round placeholders chosen only so that variants can be COMPARED.
-# They are NOT the standard's values and must not be quoted as such. Replace them with the forces
-# from the clause for front-fork static bending / brake-torque tests of the edition you work to
-# (ISO 4210-6:2023 lists "5.3 Front fork - static bending test" and "5.6 forks for hub or disc brakes").
-placeholder: true
+# LOADS - USER-SUPPLIED, UNVERIFIED AGAINST ISO 4210-6
+# ISO 4210-6 is paywalled and the free previews stop before the fork clauses. The numbers below were
+# supplied by the project owner from TBIS 4210-6:2025 (Taiwan's bicycle industry standard, which adapts
+# the ISO text; https://www.tba-cycling.org/ ...tbis-4210-6-2025-_eng_.pdf). They are NOT checked against
+# a licensed copy of ISO 4210-6:2023 (which supersedes 2015). Do not quote them as ISO's, and check them
+# before using any result for compliance. Pass/fail criteria (permissible permanent deformation etc.) are
+# in ISO 4210-2 clause 4.9 and are not applied here: results are for COMPARING variants.
+unverified: true
+source: "TBIS 4210-6:2025 as supplied by the project owner; not verified against ISO 4210-6:2023"
+
+# Which force set to use is `test.bicycle_class` in params.yaml (override: --set test.bicycle_class=mountain).
+classes:
+  city_trekking: {static_bending_N: 1000}   # also young adult
+  mountain:      {static_bending_N: 1500}
+  racing:        {static_bending_N: 1200}
+
 cases:
   static_bending:
     description: Fore-aft static bending, force at the axle (forward direction), shared equally by both dropouts
-    axle_force_N: 1000         # PLACEHOLDER
+    axle_force_N: from_class   # classes.<class>.static_bending_N
     axle_direction: [1, 0, 0]
   braking:
     description: Braking, rearward force at the axle, shared equally by both dropouts
-    axle_force_N: 1000         # PLACEHOLDER
+    axle_force_N: from_class   # ASSUMPTION: same magnitude as the static bending test (no separate static value supplied)
     axle_direction: [-1, 0, 0]
   disc_brake:
-    description: Disc braking - tyre braking force F reacts rearward at the axle; caliper reaction F*R_wheel/r_pad acts tangentially at the post/flat mount
-    tyre_braking_force_N: 1000 # PLACEHOLDER
-    pad_effective_radius: 72   # ASSUMPTION: friction radius of a 160 mm rotor
+    description: Disc braking - 1000 N rearward on the torque arm. Modelled as a rearward axle force F plus the caliper reaction F*arm/r_pad acting tangentially at the flat mount
+    tyre_braking_force_N: 1000  # user-supplied: 1000 N rearward on the torque arm, all classes
+    pad_effective_radius: 72    # ASSUMPTION: friction radius of a 160 mm rotor
+    # the torque arm is wheel.torque_arm in params.yaml (368 mm for 700c / 29")
+
+# Recorded for completeness, NOT modelled (no fatigue, impact, torsion, tensile or tyre-clearance cases here).
+# Same provenance as above. The racing drop heights in the TBIS text look odd to the supplier; check first.
+reference_not_modelled:
+  bending_fatigue_fully_reversed_N:        # stage 1: 120000 cycles, stage 2: 100000 cycles
+    city_trekking: [450, 500]
+    mountain: [650, 700]
+    racing: [620, 670]
+  rearward_impact_drop_height_mm:          # metal fork / fork with composite parts; 22.5 kg striker
+    city_trekking: [180, 320]
+    mountain: [360, 600]
+    racing: [360, 640]                     # SUSPECT
+  static_energy_absorption_J:              # metal fork / fork with composite parts
+    city_trekking: [47.6, 84.7]
+    mountain: [95.3, 158.8]
+    racing: [95.3, 169.3]
+  steerer_torsion_Nm: {city_trekking: 50, mountain: 80, racing: 80}
+  fixed_all_classes:
+    suspension_tyre_clearance_N: 2800
+    suspension_tensile_N: 2300
+    rigid_non_welded_tensile_N: 5000
+    disc_hub_brake_static_torque_arm_force_N: 1000

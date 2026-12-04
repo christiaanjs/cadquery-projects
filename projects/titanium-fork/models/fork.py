@@ -23,6 +23,12 @@ def build(variant, blade_wall, bend_radius):
     print(f"{variant}: blade wall {blade_wall} mm" + (f", bend radius {bend_radius:g} mm" if variant == "unicrown" else ""))
     print(f"solid volume {cad.volume_mm3 / 1e3:.1f} cm3, Ti-3Al-2.5V mass {mass * 1e3:.0f} g")
     print(f"weld lines (HAZ +/-{P.haz.width:g} mm): {', '.join(cad.welds)}")
+    # "blade": a front view (looking from ahead along the steerer's forward axis, tilted by the blade
+    # rake) with the straight blades exactly vertical on screen, i.e. on-axis with the blades.
+    # direction is perpendicular to the blade axis d0 and to Y; screen-up is d0.
+    if "add_view" in globals():
+        d0 = cad.L.d0
+        add_view("blade", direction=(d0[2], 0.0, -d0[0]), up=tuple(d0), label="Front, aligned with blades")
     for name, shape in cad.parts.items():
         show_object(shape, name=name, options={"color": COLOURS.get(name, "#9aa3ad")})
     # Tyre section over the crown: clearance view only, never part of the FEA body/mesh.

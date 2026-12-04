@@ -166,11 +166,13 @@ def render_model_drawings(
     entries = []
     opts = project.model_options(model.name)
     views = opts.get("views", project.views)
+    custom = {**project.custom_views, **model.views}  # model-registered views win
     for view in views:
-        svg = render_svg(comp, view, title=title, **units)
+        svg = render_svg(comp, view, views=custom, title=title, **units)
         name = f"{model.name}-{view}.svg"
         (out / name).write_text(svg, encoding="utf-8")
-        entries.append({"view": view, "label": view.title(), "file": name})
+        entries.append({"view": view, "label": (custom[view].label if view in custom else None)
+                        or view.title(), "file": name})
     if opts.get("exploded", True):
         svg = drawings.exploded_svg(model, title=title, **units, factor=opts.get("explode", 1.6))
         if svg:
@@ -205,7 +207,7 @@ def write_preview_png(
     m = models[0]
     title = project.title + (f" — {project.variant(variant).title}" if variant else "")
     svg = render_svg(
-        m.compound(), view, title=title,
+        m.compound(), view, views={**project.custom_views, **m.views}, title=title,
         unit_mm=project.scale_to_mm, unit=project.units,
     )
     path = project.path / ("preview.png" if view == "iso" else f"preview-{view}.png")

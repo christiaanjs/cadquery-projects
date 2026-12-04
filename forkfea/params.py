@@ -68,5 +68,14 @@ def load_materials(config_dir: Path | None = None) -> NS:
     return _wrap(load_yaml("materials.yaml", config_dir))
 
 
-def load_loads(config_dir: Path | None = None) -> NS:
-    return _wrap(load_yaml("loads.yaml", config_dir))
+def load_loads(bicycle_class: str | None = None, config_dir: Path | None = None) -> NS:
+    """Load cases for one bicycle class (default: ``test.bicycle_class`` from params.yaml)."""
+    raw = load_yaml("loads.yaml", config_dir)
+    cls = bicycle_class or load_params(config_dir=config_dir).test.bicycle_class
+    if cls not in raw["classes"]:
+        raise ValueError(f"unknown bicycle class '{cls}' (choose from {', '.join(raw['classes'])})")
+    for case in raw["cases"].values():
+        if case.get("axle_force_N") == "from_class":
+            case["axle_force_N"] = raw["classes"][cls]["static_bending_N"]
+    raw["bicycle_class"] = cls
+    return _wrap(raw)

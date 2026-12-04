@@ -4,12 +4,17 @@ Generates a parametric 3Al-2.5V fork (two crown variants), meshes it, runs linea
 three load cases and reports stresses per region (CWSR body, every weld HAZ band, bend outer), axle deflection
 and mass, so design variants can be **compared**. It is not a certification tool.
 
-> **Read this first - the loads are placeholders.** The ISO 4210-6 forces/set-up for the front-fork tests (clause
-> 5.3 static bending, 5.6 forks for hub/disc brakes in the 2023 edition) are *not* in this repo. The PDF supplied
-> was a 12-page preview that stops before clause 5; the ANSI preview host was not reachable from the build
-> session. `loads.yaml` therefore holds round **PLACEHOLDER** numbers (1000 N etc.). They are not the standard's
-> values. To use the real ones, edit `fork/loads.yaml`; everything downstream recomputes. The disc-brake case also
-> needs the pad friction radius and wheel rolling radius (both marked ASSUMPTION).
+> **Read this first - the loads are user-supplied and unverified.** ISO 4210-6 is paywalled and the PDF supplied
+> earlier was a 12-page preview that stops before clause 5. The forces in `fork/loads.yaml` were supplied by the
+> project owner from TBIS 4210-6:2025 (Taiwan's bicycle industry standard, which adapts the ISO text). They have
+> **not** been checked against ISO 4210-6:2023 and must not be quoted as the standard's values; check them before
+> using any result for compliance. Pass/fail criteria (ISO 4210-2 clause 4.9) are not applied. The force set is
+> chosen by `test.bicycle_class` in `params.yaml` (`city_trekking` 1000 N default, `mountain` 1500 N, `racing`
+> 1200 N static bending; override with `--set test.bicycle_class=mountain`; the run tag does not include the class,
+> so use a separate `--out` per class). The braking case reuses the static-bending magnitude (ASSUMPTION), the
+> disc case is 1000 N rearward on a 368 mm torque arm (`wheel.torque_arm`, 700c) plus the caliper reaction at the
+> mount (pad friction radius is an ASSUMPTION). Fatigue, impact, torsion and tensile figures are recorded in
+> `loads.yaml` but not modelled.
 
 ## Install
 
@@ -45,7 +50,7 @@ Any parameter can be overridden: `--set haz.width=8 --set unicrown.plate_thickne
 |---|---|
 | `fork/params.yaml` | **every dimension** (geometry, welds/HAZ, mesh sizes). No dimension is hard-coded in code. |
 | `fork/materials.yaml` | CWSR, annealed (HAZ) and 4130 reference properties |
-| `fork/loads.yaml` | load cases (**placeholders**) |
+| `fork/loads.yaml` | load cases (user-supplied, unverified) |
 | `forkfea/geometry.py` | analytic layout shared by beam model, CAD and mesher |
 | `forkfea/beam.py` | 3D Euler-Bernoulli frame solver + fork beam model (tests: hand cantilever, equilibrium, symmetry) |
 | `forkfea/cad.py` | CadQuery model of both variants, weld-line extraction, STEP export |
@@ -93,7 +98,7 @@ deflection, body stress) converge; weld-toe peaks do not (below). The finest mes
 
 * **Utilisation** = peak von Mises / yield of the region's own material (725 MPa CWSR, 485 MPa annealed HAZ). It is a
   linear-elastic, single-load-case ratio. 1.0 means the peak equals yield; it is **not** a fatigue life or safety factor.
-  Because the loads are placeholders, compare variants rather than reading absolute values.
+  Because the loads are unverified, compare variants rather than reading absolute values.
 * Peaks are integration-point values, not extrapolated nodal values, and exclude elements within `post.exclude_mm` of
   a constraint or load introduction (St. Venant keep-out; the raw peak is kept in `regions.csv`).
 * **Weld toe singularity:** welds are bonded material, so the toe is a sharp re-entrant corner and the *raw* peak grows
@@ -112,8 +117,8 @@ dropout, tab and race-seat shapes are my own simplified designs (every such dime
 ## ASSUMPTIONs that were needed (not in the brief - please review)
 
 `tyre_clearance`, `dropout.*`, `bearings.lower_offset` and `bearings.width`, all `crowned.*` crown dimensions,
-`race_seat.*`, `unicrown.solid_end_margin`, `disc.*` tab geometry, `wheel.rolling_radius`, pad friction radius,
-`post.*`, mesh sizes. The baseline values you specified (steerer, blades, 405 / 55 / 100 mm, 110 mm bend radius,
+`race_seat.*`, `unicrown.solid_end_margin`, `disc.*` tab geometry, pad friction radius, `test.bicycle_class` default,
+`post.*`, mesh sizes. The baseline values you specified (steerer, blades, 410 / 55 / 100 mm, 110 mm bend radius,
 HAZ 10 mm, 12 % thinning, materials) are unchanged.
 
 ## Known issues / open items

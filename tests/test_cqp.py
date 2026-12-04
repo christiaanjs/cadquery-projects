@@ -244,3 +244,77 @@ def test_serve_reports_build_errors_per_variant(tmp_path):
     bad = client.get("/model.glb?model=m&variant=bad")
     assert bad.status_code == 500 and b"m.py" in bad.data          # error text, not a stale file
     assert client.get("/model.glb?model=m&variant=ok").status_code == 200
+
+
+# ---- custom views ---------------------------------------------------------------------------
+
+def test_view_looking_matches_builtin_and_aligns_up():
+    from cqp.render import View, resolve_view
+
+    side = resolve_view("side")
+    v = View.looking((1, 0, 0), up=(0, 0, 1))
+    assert v.direction == pytest.approx(side.direction) and v.right == pytest.approx(side.right)
+    # an up hint that is not perpendicular is projected onto the screen plane
+    tilted = View.looking((1, 0, 0), up=(0.3, 0, 1))
+    assert tilted.right == pytest.approx((0, 1, 0))
+    with pytest.raises(Exception, match="parallel"):
+        View.looking((0, 0, 1), up=(0, 0, 2))
+    with pytest.raises(Exception, match="perpendicular"):
+        View((1, 0, 0), (1, 1, 0))
+
+
+def test_custom_view_projects_true_length_along_tilted_axis():
+    import math
+
+    from cqp.render import View, project
+
+    a = math.radians(20)
+    axis = (-math.sin(a), 0.0, math.cos(a))
+    rod = cq.Workplane("XY").circle(5).extrude(100).val()
+    rod = rod.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -20)  # z axis -> `axis`
+    v = View.looking((math.cos(a), 0, math.sin(a)), up=axis)
+    p = project(rod, v)
+    assert p.width == pytest.approx(10, abs=0.1)     # rod diameter
+    assert p.height == pytest.approx(100, abs=0.1)   # true length: the axis is vertical on screen
+    assert project(rod, "side").height < 99          # the plain side view foreshortens it
+
+
+def test_model_add_view_and_overrides(tmp_path):
+    p = write(tmp_path, "m.py", """
+        import cadquery as cq
+        PARAMS = {"w": 10}
+        def build(w):
+            add_view("diag", direction=(1, 1, 0), up=(0, 0, 1), label="Diagonal")
+            return cq.Workplane().box(w, w, w)
+    """)
+    m = load_model(p, overrides={"w": 20})
+    assert set(m.views) == {"diag"} and m.views["diag"].label == "Diagonal"
+    svg = render_svg(m.compound(), "diag", views=m.views)
+    assert "<path" in svg
+    with pytest.raises(Exception, match="unknown view"):
+        render_svg(m.compound(), "diag")  # not registered without the model's views
+
+
+def test_project_custom_views_and_build(tmp_path):
+    from cqp.project import ProjectError
+
+    proj = tmp_path / "projects" / "cv"
+    (proj / "models").mkdir(parents=True)
+    (proj / "project.toml").write_text(textwrap.dedent("""
+        title = "cv"
+        views = ["iso", "oblique"]
+        [custom_views.oblique]
+        direction = [1, -1, 0]
+        up = [0, 0, 1]
+        label = "Oblique"
+    """))
+    (proj / "models" / "m.py").write_text("import cadquery as cq\nresult = cq.Workplane().box(10, 20, 30)\n")
+    project = load_project("cv", tmp_path / "projects")
+    assert project.custom_views["oblique"].label == "Oblique"
+    models = cqp_build.load_project_models(project)
+    entries = cqp_build.render_model_drawings(models[0], project, tmp_path / "out")
+    assert [e["view"] for e in entries[:2]] == ["iso", "oblique"]
+    assert entries[1]["label"] == "Oblique" and (tmp_path / "out" / "m-oblique.svg").exists()
+    (proj / "project.toml").write_text('title = "cv"\n[custom_views.front]\ndirection = [0, 1, 0]\n')
+    with pytest.raises(ProjectError, match="clashes"):
+        _ = load_project("cv", tmp_path / "projects").custom_views

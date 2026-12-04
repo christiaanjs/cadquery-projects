@@ -5,7 +5,7 @@ Parametric 3Al-2.5V titanium disc-brake fork in two crown variants (`crowned`, `
 CalculiX FEA pipeline, assumptions and report are described in `fork/README.md`.
 
 Variants here are the sweep matrix: crowned x blade wall {1.2, 1.4} and unicrown x wall x bend radius {90, 110, 130}.
-The FEA loads are placeholders (not the ISO 4210-6 values); see the fork README.
+The FEA loads are user-supplied from TBIS 4210-6:2025 and not verified against ISO 4210-6; see the fork README.
 
 ## Tyre clearance view
 

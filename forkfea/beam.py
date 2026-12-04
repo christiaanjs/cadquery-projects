@@ -361,7 +361,7 @@ def apply_case(fb: ForkBeam, loads, case: str, P=None):
         return {"axle_force": F}
     if case == "disc_brake":
         Fb = cs.tyre_braking_force_N
-        Rw = L.P.wheel.rolling_radius
+        Rw = L.P.wheel.torque_arm
         Fc = Fb * Rw / cs.pad_effective_radius
         tb = fb.info["tab"]
         for n in (nL, nR):
