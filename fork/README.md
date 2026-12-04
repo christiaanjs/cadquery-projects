@@ -1,0 +1,117 @@
+# forkfea - parametric titanium disc-brake fork: CAD + beam + FEA
+
+Generates a parametric 3Al-2.5V fork (two crown variants), meshes it, runs linear-static CalculiX analyses for
+three load cases and reports stresses per region (CWSR body, every weld HAZ band, bend outer), axle deflection
+and mass, so design variants can be **compared**. It is not a certification tool.
+
+> **Read this first - the loads are placeholders.** The ISO 4210-6 forces/set-up for the front-fork tests (clause
+> 5.3 static bending, 5.6 forks for hub/disc brakes in the 2023 edition) are *not* in this repo. The PDF supplied
+> was a 12-page preview that stops before clause 5; the ANSI preview host was not reachable from the build
+> session. `loads.yaml` therefore holds round **PLACEHOLDER** numbers (1000 N etc.). They are not the standard's
+> values. To use the real ones, edit `fork/loads.yaml`; everything downstream recomputes. The disc-brake case also
+> needs the pad friction radius and wheel rolling radius (both marked ASSUMPTION).
+
+## Install
+
+```bash
+pip install -e ".[dev]"        # cadquery, gmsh, meshio, pyvista, scipy, pyyaml, matplotlib, pytest, ruff
+sudo apt-get install calculix-ccx libglu1-mesa libosmesa6   # ccx solver; GLU for gmsh; OSMesa for headless PyVista
+```
+
+Developed against CalculiX 2.21, Gmsh 4.15, CadQuery 2.8, Python 3.13.
+
+## Run
+
+```bash
+python -m forkfea beam                                    # Milestone 1: beam-model table (no CAD/FEA)
+python -m forkfea cad                                     # Milestone 2: build both variants, STEP + PNG previews
+python -m forkfea run --variant unicrown --blade-wall 1.4 # Milestone 3: mesh + solve all load cases, per-region table
+python -m forkfea run --variant crowned --cases braking --scale 1.4     # coarser/faster (scale multiplies element size)
+python -m forkfea converge --variant unicrown --blade-wall 1.4 --bend-radius 110   # Milestone 4
+python -m forkfea sweep --steel-ref                       # Milestone 5: full matrix -> results/summary.csv, report.md
+python -m forkfea sweep --combos my_combos.yaml           # any list of override dicts, e.g. [{variant: unicrown, haz.width: 8}]
+python -m forkfea report                                  # rebuild summary.csv / report.md from stored runs
+pytest -q tests/test_fork_*.py
+```
+
+Any parameter can be overridden: `--set haz.width=8 --set unicrown.plate_thickness=6`. `--bend-radius` and
+`--blade-wall` are shortcuts. Outputs: `fork/results/` (`summary.csv`, `regions.csv`, `report.md`, `figures/`,
+`runs/*.json`, `convergence.md`); meshes, `.inp`, `.dat` and STEP files are in `fork/results/work/` and `fork/build/`
+(git-ignored).
+
+## Files
+
+| file | content |
+|---|---|
+| `fork/params.yaml` | **every dimension** (geometry, welds/HAZ, mesh sizes). No dimension is hard-coded in code. |
+| `fork/materials.yaml` | CWSR, annealed (HAZ) and 4130 reference properties |
+| `fork/loads.yaml` | load cases (**placeholders**) |
+| `forkfea/geometry.py` | analytic layout shared by beam model, CAD and mesher |
+| `forkfea/beam.py` | 3D Euler-Bernoulli frame solver + fork beam model (tests: hand cantilever, equilibrium, symmetry) |
+| `forkfea/cad.py` | CadQuery model of both variants, weld-line extraction, STEP export |
+| `forkfea/mesh.py` | Gmsh meshing (quadratic tets), HAZ / bend_outer / boundary classification, `.msh` with named physical groups |
+| `forkfea/solve.py` | CalculiX `.inp` writer, runner, `.dat` parser, per-region table |
+| `forkfea/run.py`, `converge.py`, `report.py`, `render.py`, `cli.py` | orchestration, convergence study, report, plots, CLI |
+
+## Model definition
+
+* Frame: origin on the steerer axis at the **crown-race seat plane**, +Z up along the steerer axis, +X forward, +Y left
+  (left blade carries the disc tab). The fork is built in this steerer frame, so the head angle is irrelevant.
+* `axle_to_crown` is the distance from the axle centre to the seat plane **along the steerer axis**; `offset` is the
+  perpendicular distance of the axle from that axis. Blades are straight and raked (unicrown: with a circular bend).
+* Blade centre-line spacing is `max(tyre needs, hub needs)`: tyre half-width + clearance + blade radius, or hub half-width + 3 mm.
+* `crowned`: machined crown = steerer boss + two blade bosses + a solid bridge, sockets run the full crown height,
+  integral crown-race seat boss on top. `unicrown`: blades bend inward (centre-line radius `bend_radius`, angle derived
+  from the radius so the centre-line reaches the mid-plane) and are **mitred against a web plate** of `plate_thickness`
+  sandwiched between them; the steerer passes through; a race-seat ring is welded on top. The blade bore stops where the
+  tube clears the steerer, so the mitred apex is solid (this makes the unicrown heavier than a hollow apex would be).
+* Wall thinning: the bore of each unicrown bend is offset toward the outside of the bend by `factor * wall`, so the outer
+  wall is `(1 - factor) * wall`.
+* Dropouts: solid plug with a flat inner face at the hub width and an axle bore.
+* Disc: simplified flat-mount tab on the left blade at `caliper_angle` / `mount_radius` from the axle.
+* HAZ: every element whose centroid lies within `haz.width` of a weld line gets the annealed material and belongs to
+  the HAZ band of the nearest weld (`haz_<weld>`). Weld lines are analytic rings (tube/plug, tube/crown, steerer/crown)
+  or the edges of the fused body shared by two parts. `bend_outer` is an overlay set (outer half of the hollow bend).
+* Boundary conditions: each headset bearing is a rigid ring on the steerer seat band (width `bearings.width`) whose
+  reference node is pinned in X/Y (and Z at the lower bearing); rotation is free except about Z at the upper ring (stem
+  clamp). Each dropout bore is a rigid body with a reference node at the axle; the axle load is split 50/50. The
+  caliper reaction acts on the rigid tab face. The beam model uses the same idealisation.
+* Loads: `static_bending` and `braking` apply a fore-aft force at the axle (forward / rearward). `disc_brake`: rearward
+  force F at the axle plus caliper reaction `F * R_wheel / r_pad`, tangential to the rotor at the tab.
+
+## Mesh
+
+Quadratic tetrahedra (C3D10) from Gmsh, sizes from `mesh.*` (finer near weld lines and bends). **Honest note on the
+through-wall requirement:** an isotropic tet mesh with three elements through a 1.2-1.4 mm wall over a 400 mm blade
+needs several million elements and does not fit in memory here. The meshes used have a mean edge length about twice
+the wall; the tool measures how many tets a radial line through the blade wall actually crosses (reported per run in the
+report's Mesh table), which is the number to look at, and it is **not** a guaranteed 3. Global quantities (axle
+deflection, body stress) converge; weld-toe peaks do not (below). The finest mesh that solves with the direct solver on a
+16 GB machine is `--scale 1.0` (~190k tets for the unicrown, ~11 GB).
+
+## How to read the results
+
+* **Utilisation** = peak von Mises / yield of the region's own material (725 MPa CWSR, 485 MPa annealed HAZ). It is a
+  linear-elastic, single-load-case ratio. 1.0 means the peak equals yield; it is **not** a fatigue life or safety factor.
+  Because the loads are placeholders, compare variants rather than reading absolute values.
+* Peaks are integration-point values, not extrapolated nodal values, and exclude elements within `post.exclude_mm` of
+  a constraint or load introduction (St. Venant keep-out; the raw peak is kept in `regions.csv`).
+* **Weld toe singularity:** welds are bonded material, so the toe is a sharp re-entrant corner and the *raw* peak grows
+  without bound as the mesh is refined (see `convergence.md`). The **hot-spot** peak leaves out elements closer than
+  `post.toe_exclude_mm` to the weld line and is the more comparable number. Neither is a fatigue assessment.
+* Beam vs solid axle deflection should agree to within ~15%; the sweep reports the ratio for every case.
+
+## What is simplified
+
+Welds are bonded (no weld geometry, no fillets, no gaps); no residual stress; linear elastic, small displacements; no
+fatigue assessment; HAZ is a geometric band with annealed yield (elastic properties unchanged); the wheel is not
+modelled (axle load split 50/50 between dropouts); bearings, crown race and stem are idealised as above; crown,
+dropout, tab and race-seat shapes are my own simplified designs (every such dimension is marked ASSUMPTION in
+`params.yaml`). The 4130 reference is the same geometry in steel and only shows the stiffness ratio.
+
+## ASSUMPTIONs that were needed (not in the brief - please review)
+
+`tyre_clearance`, `dropout.*`, `bearings.lower_offset` and `bearings.width`, all `crowned.*` crown dimensions,
+`race_seat.*`, `unicrown.solid_end_margin`, `disc.*` tab geometry, `wheel.rolling_radius`, pad friction radius,
+`post.*`, mesh sizes. The baseline values you specified (steerer, blades, 405 / 55 / 100 mm, 110 mm bend radius,
+HAZ 10 mm, 12 % thinning, materials) are unchanged.

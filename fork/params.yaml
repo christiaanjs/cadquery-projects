@@ -35,7 +35,7 @@ dropout:
 
 bearings:
   spacing: 150             # lower to upper headset bearing, centre to centre
-  lower_offset: 14         # ASSUMPTION: crown-race seat plane to lower bearing centre
+  lower_offset: 24         # ASSUMPTION: seat plane to lower bearing centre (race ring 10 + crown race + bearing seat)
   width: 10                # ASSUMPTION: axial width of the constrained band on the steerer
 
 crowned:                   # machined Ti crown, steerer + blades welded in (blade sockets run the full crown height)
@@ -76,3 +76,9 @@ mesh:
   size_weld: 1.6           # element size near weld lines / bends
   refine_dist: 14          # distance over which size_weld applies around weld lines
   order: 2                 # quadratic tetrahedra
+
+post:
+  toe_exclude_mm: 2        # 'hot-spot' peaks additionally leave out elements closer than this to a weld line
+                           # (the bonded sharp weld toe is a stress singularity: the raw peak never converges)
+  exclude_mm: 8            # elements within this distance of a constraint / load application are left out of the
+                           # reported peak stresses (St. Venant keep-out); the raw peak is reported alongside

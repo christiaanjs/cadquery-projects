@@ -224,3 +224,5 @@ _site/
 projects/*/preview*.png
 .DS_Store
 fork/build/
+fork/results/work/
+fork/results/**/work/
