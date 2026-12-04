@@ -19,7 +19,11 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 | unicrown t=1.4 R=90 | 1071 | 17.79 | 16.60 | 0.93 | 1585 | 2.19 | 1287 | blade_R_head | 2.65 | 1287 | 2.65 | 288 | 0.40 |
 | unicrown t=1.4 R=110 | 1078 | 17.21 | 16.52 | 0.96 | 1318 | 1.82 | 1402 | blade_L_head | 2.89 | 1402 | 2.89 | 268 | 0.37 |
 | unicrown t=1.4 R=130 | 1084 | 16.55 | 16.47 | 1.00 | 1587 | 2.19 | 1205 | blade_R_head | 2.48 | 1205 | 2.48 | 252 | 0.35 |
-| unicrown t=1.55 R=100 | 1232 | 22.81 | 20.75 | 0.91 | 1179 | 1.63 | 2213 | blade_L_head | 4.56 | 2213 | 4.56 | 261 | 0.36 |
+| unicrown t=1.55 R=100 (drawing) | 1232 | 22.81 | 20.75 | 0.91 | 1179 | 1.63 | 2213 | blade_L_head | 4.56 | 2213 | 4.56 | 261 | 0.36 |
+| unicrown t=1.55 R=100 head=3 (drawing) | 1257 | 20.66 | 20.75 | 1.00 | 1101 | 1.52 | 830 | blade_R_head | 1.71 | 830 | 1.71 | 256 | 0.35 |
+| unicrown t=1.55 R=100 head=4 (drawing) | 1281 | 19.94 | 20.75 | 1.04 | 443 | 0.61 | 566 | ring_steerer | 1.17 | 566 | 1.17 | 262 | 0.36 |
+| unicrown t=1.55 R=100 head=5 (drawing) | 1303 | 19.52 | 20.75 | 1.06 | 453 | 0.63 | 555 | ring_steerer | 1.14 | 555 | 1.14 | 262 | 0.36 |
+| unicrown t=1.55 R=100 head=solid (drawing) | 1398 | 18.77 | 20.75 | 1.11 | 445 | 0.61 | 535 | ring_steerer | 1.10 | 451 | 0.93 | 266 | 0.37 |
 
 ## Summary - braking
 
@@ -33,7 +37,11 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 | unicrown t=1.4 R=90 | 1071 | 17.79 | 16.60 | 0.93 | 1585 | 2.19 | 1287 | blade_R_head | 2.65 | 1287 | 2.65 | 288 | 0.40 |
 | unicrown t=1.4 R=110 | 1078 | 17.21 | 16.52 | 0.96 | 1318 | 1.82 | 1402 | blade_L_head | 2.89 | 1402 | 2.89 | 268 | 0.37 |
 | unicrown t=1.4 R=130 | 1084 | 15.81 | 16.47 | 1.04 | 1604 | 2.21 | 1183 | blade_R_head | 2.44 | 1183 | 2.44 | 252 | 0.35 |
-| unicrown t=1.55 R=100 | 1232 | 22.81 | 20.75 | 0.91 | 1179 | 1.63 | 2213 | blade_L_head | 4.56 | 2213 | 4.56 | 261 | 0.36 |
+| unicrown t=1.55 R=100 (drawing) | 1232 | 22.81 | 20.75 | 0.91 | 1179 | 1.63 | 2213 | blade_L_head | 4.56 | 2213 | 4.56 | 261 | 0.36 |
+| unicrown t=1.55 R=100 head=3 (drawing) | 1257 | 20.66 | 20.75 | 1.00 | 1101 | 1.52 | 830 | blade_R_head | 1.71 | 830 | 1.71 | 256 | 0.35 |
+| unicrown t=1.55 R=100 head=4 (drawing) | 1281 | 19.94 | 20.75 | 1.04 | 443 | 0.61 | 566 | ring_steerer | 1.17 | 566 | 1.17 | 262 | 0.36 |
+| unicrown t=1.55 R=100 head=5 (drawing) | 1303 | 19.52 | 20.75 | 1.06 | 453 | 0.63 | 555 | ring_steerer | 1.14 | 555 | 1.14 | 262 | 0.36 |
+| unicrown t=1.55 R=100 head=solid (drawing) | 1398 | 18.77 | 20.75 | 1.11 | 445 | 0.61 | 535 | ring_steerer | 1.10 | 451 | 0.93 | 266 | 0.37 |
 
 ## Summary - disc_brake
 
@@ -47,7 +55,11 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 | unicrown t=1.4 R=90 | 1071 | 36.19 | 33.69 | 0.93 | 6096 | 8.41 | 5650 | blade_L_head | 11.65 | 5650 | 11.65 | 1540 | 2.12 |
 | unicrown t=1.4 R=110 | 1078 | 34.93 | 33.55 | 0.96 | 4810 | 6.63 | 6169 | blade_L_head | 12.72 | 6169 | 12.72 | 1424 | 1.96 |
 | unicrown t=1.4 R=130 | 1084 | 33.48 | 33.47 | 1.00 | 7348 | 10.14 | 5256 | blade_L_head | 10.84 | 5256 | 10.84 | 1357 | 1.87 |
-| unicrown t=1.55 R=100 | 1232 | 48.39 | 43.34 | 0.90 | 4388 | 6.05 | 7461 | blade_L_head | 15.38 | 7461 | 15.38 | 1404 | 1.94 |
+| unicrown t=1.55 R=100 (drawing) | 1232 | 48.39 | 43.34 | 0.90 | 4388 | 6.05 | 7461 | blade_L_head | 15.38 | 7461 | 15.38 | 1404 | 1.94 |
+| unicrown t=1.55 R=100 head=3 (drawing) | 1257 | 42.98 | 43.34 | 1.01 | 4260 | 5.88 | 3661 | blade_L_head | 7.55 | 3661 | 7.55 | 1399 | 1.93 |
+| unicrown t=1.55 R=100 head=4 (drawing) | 1281 | 41.29 | 43.34 | 1.05 | 2153 | 2.97 | 3226 | blade_L_head | 6.65 | 3226 | 6.65 | 1427 | 1.97 |
+| unicrown t=1.55 R=100 head=5 (drawing) | 1303 | 40.31 | 43.34 | 1.08 | 1423 | 1.96 | 2006 | tab_blade | 4.14 | 1378 | 2.84 | 1423 | 1.96 |
+| unicrown t=1.55 R=100 head=solid (drawing) | 1398 | 38.63 | 43.34 | 1.12 | 1458 | 2.01 | 1998 | tab_blade | 4.12 | 1290 | 2.66 | 1458 | 2.01 |
 
 ## Mesh
 
@@ -61,7 +73,11 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 | unicrown t=1.4 R=90 | 191279 | 346037 | 2.24 | 0.001 | 3 / 2 / 4 |
 | unicrown t=1.4 R=110 | 187501 | 333941 | 2.22 | 0.001 | 3 / 2 / 4 |
 | unicrown t=1.4 R=130 | 190268 | 338005 | 2.21 | 0.001 | 3 / 2 / 4 |
-| unicrown t=1.55 R=100 | 180852 | 325647 | 2.37 | 0.001 | 3 / 2 / 4 |
+| unicrown t=1.55 R=100 (drawing) | 180852 | 325647 | 2.37 | 0.001 | 3 / 2 / 4 |
+| unicrown t=1.55 R=100 head=3 (drawing) | 191153 | 338682 | 2.32 | 0.001 | 3 / 2 / 4 |
+| unicrown t=1.55 R=100 head=4 (drawing) | 181735 | 322463 | 2.40 | 0.001 | 3 / 2 / 4 |
+| unicrown t=1.55 R=100 head=5 (drawing) | 201995 | 351142 | 2.32 | 0.001 | 3 / 2 / 4 |
+| unicrown t=1.55 R=100 head=solid (drawing) | 186275 | 316161 | 2.50 | 0.001 | 3 / 2 / 4 |
 
 ## Stress plots (von Mises, colour scale 0 - 725 MPa; left whole fork, right crown close-up)
 
@@ -100,9 +116,25 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 
 ![unicrown_w1.4_R130 static_bending](figures/unicrown_w1.4_R130_static_bending.png)
 
-**unicrown t=1.55 R=100**
+**unicrown t=1.55 R=100 (drawing)**
 
 ![unicrown_w1.55_R100_drawing static_bending](figures/unicrown_w1.55_R100_drawing_static_bending.png)
+
+**unicrown t=1.55 R=100 head=3 (drawing)**
+
+![unicrown_w1.55_R100_hw3_drawing static_bending](figures/unicrown_w1.55_R100_hw3_drawing_static_bending.png)
+
+**unicrown t=1.55 R=100 head=4 (drawing)**
+
+![unicrown_w1.55_R100_hw4_drawing static_bending](figures/unicrown_w1.55_R100_hw4_drawing_static_bending.png)
+
+**unicrown t=1.55 R=100 head=5 (drawing)**
+
+![unicrown_w1.55_R100_hw5_drawing static_bending](figures/unicrown_w1.55_R100_hw5_drawing_static_bending.png)
+
+**unicrown t=1.55 R=100 head=solid (drawing)**
+
+![unicrown_w1.55_R100_hwsolid_drawing static_bending](figures/unicrown_w1.55_R100_hwsolid_drawing_static_bending.png)
 
 
 ### braking
@@ -139,9 +171,25 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 
 ![unicrown_w1.4_R130 braking](figures/unicrown_w1.4_R130_braking.png)
 
-**unicrown t=1.55 R=100**
+**unicrown t=1.55 R=100 (drawing)**
 
 ![unicrown_w1.55_R100_drawing braking](figures/unicrown_w1.55_R100_drawing_braking.png)
+
+**unicrown t=1.55 R=100 head=3 (drawing)**
+
+![unicrown_w1.55_R100_hw3_drawing braking](figures/unicrown_w1.55_R100_hw3_drawing_braking.png)
+
+**unicrown t=1.55 R=100 head=4 (drawing)**
+
+![unicrown_w1.55_R100_hw4_drawing braking](figures/unicrown_w1.55_R100_hw4_drawing_braking.png)
+
+**unicrown t=1.55 R=100 head=5 (drawing)**
+
+![unicrown_w1.55_R100_hw5_drawing braking](figures/unicrown_w1.55_R100_hw5_drawing_braking.png)
+
+**unicrown t=1.55 R=100 head=solid (drawing)**
+
+![unicrown_w1.55_R100_hwsolid_drawing braking](figures/unicrown_w1.55_R100_hwsolid_drawing_braking.png)
 
 
 ### disc_brake
@@ -178,9 +226,25 @@ Load cases (city_trekking): static_bending 1000 N, braking 1000 N (assumed equal
 
 ![unicrown_w1.4_R130 disc_brake](figures/unicrown_w1.4_R130_disc_brake.png)
 
-**unicrown t=1.55 R=100**
+**unicrown t=1.55 R=100 (drawing)**
 
 ![unicrown_w1.55_R100_drawing disc_brake](figures/unicrown_w1.55_R100_drawing_disc_brake.png)
+
+**unicrown t=1.55 R=100 head=3 (drawing)**
+
+![unicrown_w1.55_R100_hw3_drawing disc_brake](figures/unicrown_w1.55_R100_hw3_drawing_disc_brake.png)
+
+**unicrown t=1.55 R=100 head=4 (drawing)**
+
+![unicrown_w1.55_R100_hw4_drawing disc_brake](figures/unicrown_w1.55_R100_hw4_drawing_disc_brake.png)
+
+**unicrown t=1.55 R=100 head=5 (drawing)**
+
+![unicrown_w1.55_R100_hw5_drawing disc_brake](figures/unicrown_w1.55_R100_hw5_drawing_disc_brake.png)
+
+**unicrown t=1.55 R=100 head=solid (drawing)**
+
+![unicrown_w1.55_R100_hwsolid_drawing disc_brake](figures/unicrown_w1.55_R100_hwsolid_drawing_disc_brake.png)
 
 
 ## Steel reference (4130, same geometry)
@@ -545,7 +609,7 @@ Every region for every configuration and case: see `regions.csv`. Excerpt below.
 | haz_blade_R_head | 20799 (0) | 1047 | 1047 | 1047 | 485 | 2.16 |
 | bend_outer | 9402 (0) | 1357 | 1357 | 1357 | 725 | 1.87 |
 
-**unicrown t=1.55 R=100 - static_bending**
+**unicrown t=1.55 R=100 (drawing) - static_bending**
 
 | region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
 |---|---|---|---|---|---|---|
@@ -558,7 +622,7 @@ Every region for every configuration and case: see `regions.csv`. Excerpt below.
 | haz_blade_R_head | 16329 (0) | 2211 | 2211 | 2211 | 485 | 4.56 |
 | bend_outer | 11142 (0) | 261 | 261 | 261 | 725 | 0.36 |
 
-**unicrown t=1.55 R=100 - braking**
+**unicrown t=1.55 R=100 (drawing) - braking**
 
 | region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
 |---|---|---|---|---|---|---|
@@ -571,7 +635,7 @@ Every region for every configuration and case: see `regions.csv`. Excerpt below.
 | haz_blade_R_head | 16329 (0) | 2211 | 2211 | 2211 | 485 | 4.56 |
 | bend_outer | 11142 (0) | 261 | 261 | 261 | 725 | 0.36 |
 
-**unicrown t=1.55 R=100 - disc_brake**
+**unicrown t=1.55 R=100 (drawing) - disc_brake**
 
 | region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
 |---|---|---|---|---|---|---|
@@ -583,3 +647,159 @@ Every region for every configuration and case: see `regions.csv`. Excerpt below.
 | haz_blade_L_head | 16246 (0) | 7461 | 7461 | 7461 | 485 | 15.38 |
 | haz_blade_R_head | 16329 (0) | 3982 | 3982 | 3982 | 485 | 8.21 |
 | bend_outer | 11142 (0) | 1404 | 1404 | 1404 | 725 | 1.94 |
+
+**unicrown t=1.55 R=100 head=3 (drawing) - static_bending**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 105751 (11762) | 1101 | 1101 | 1101 | 725 | 1.52 |
+| haz_blade_L_dropout | 11509 (925) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11613 (912) | 15 | 15 | 15 | 485 | 0.03 |
+| haz_ring_steerer | 3254 (2215) | 596 | 876 | 596 | 485 | 1.23 |
+| haz_tab_blade | 5936 (166) | 50 | 50 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 18561 (0) | 828 | 828 | 828 | 485 | 1.71 |
+| haz_blade_R_head | 18549 (0) | 830 | 830 | 830 | 485 | 1.71 |
+| bend_outer | 11142 (0) | 256 | 256 | 256 | 725 | 0.35 |
+
+**unicrown t=1.55 R=100 head=3 (drawing) - braking**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 105751 (11762) | 1101 | 1101 | 1101 | 725 | 1.52 |
+| haz_blade_L_dropout | 11509 (925) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11613 (912) | 15 | 15 | 15 | 485 | 0.03 |
+| haz_ring_steerer | 3254 (2215) | 596 | 876 | 596 | 485 | 1.23 |
+| haz_tab_blade | 5936 (166) | 50 | 50 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 18561 (0) | 828 | 828 | 828 | 485 | 1.71 |
+| haz_blade_R_head | 18549 (0) | 830 | 830 | 830 | 485 | 1.71 |
+| bend_outer | 11142 (0) | 256 | 256 | 256 | 725 | 0.35 |
+
+**unicrown t=1.55 R=100 head=3 (drawing) - disc_brake**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 105751 (11762) | 4260 | 4260 | 4260 | 725 | 5.88 |
+| haz_blade_L_dropout | 11509 (925) | 111 | 111 | 96 | 485 | 0.23 |
+| haz_blade_R_dropout | 11613 (912) | 15 | 15 | 15 | 485 | 0.03 |
+| haz_ring_steerer | 3254 (2215) | 1475 | 2136 | 1475 | 485 | 3.04 |
+| haz_tab_blade | 5936 (166) | 1993 | 1993 | 1255 | 485 | 4.11 |
+| haz_blade_L_head | 18561 (0) | 3661 | 3661 | 3661 | 485 | 7.55 |
+| haz_blade_R_head | 18549 (0) | 1243 | 1243 | 1243 | 485 | 2.56 |
+| bend_outer | 11142 (0) | 1399 | 1399 | 1399 | 725 | 1.93 |
+
+**unicrown t=1.55 R=100 head=4 (drawing) - static_bending**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 101111 (11722) | 443 | 770 | 443 | 725 | 0.61 |
+| haz_blade_L_dropout | 11510 (925) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11620 (920) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 3043 (2115) | 566 | 877 | 566 | 485 | 1.17 |
+| haz_tab_blade | 5920 (170) | 50 | 50 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 16375 (0) | 544 | 544 | 544 | 485 | 1.12 |
+| haz_blade_R_head | 16304 (0) | 556 | 556 | 556 | 485 | 1.15 |
+| bend_outer | 10970 (0) | 262 | 262 | 262 | 725 | 0.36 |
+
+**unicrown t=1.55 R=100 head=4 (drawing) - braking**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 101111 (11722) | 443 | 770 | 443 | 725 | 0.61 |
+| haz_blade_L_dropout | 11510 (925) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11620 (920) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 3043 (2115) | 566 | 877 | 566 | 485 | 1.17 |
+| haz_tab_blade | 5920 (170) | 50 | 50 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 16375 (0) | 544 | 544 | 544 | 485 | 1.12 |
+| haz_blade_R_head | 16304 (0) | 556 | 556 | 556 | 485 | 1.15 |
+| bend_outer | 10970 (0) | 262 | 262 | 262 | 725 | 0.36 |
+
+**unicrown t=1.55 R=100 head=4 (drawing) - disc_brake**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 101111 (11722) | 2153 | 2153 | 2153 | 725 | 2.97 |
+| haz_blade_L_dropout | 11510 (925) | 111 | 111 | 96 | 485 | 0.23 |
+| haz_blade_R_dropout | 11620 (920) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 3043 (2115) | 1407 | 2062 | 1407 | 485 | 2.90 |
+| haz_tab_blade | 5920 (170) | 2003 | 2003 | 1254 | 485 | 4.13 |
+| haz_blade_L_head | 16375 (0) | 3226 | 3226 | 3226 | 485 | 6.65 |
+| haz_blade_R_head | 16304 (0) | 859 | 859 | 859 | 485 | 1.77 |
+| bend_outer | 10970 (0) | 1427 | 1427 | 1427 | 725 | 1.97 |
+
+**unicrown t=1.55 R=100 head=5 (drawing) - static_bending**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 111513 (11769) | 453 | 781 | 453 | 725 | 0.63 |
+| haz_blade_L_dropout | 11510 (925) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11660 (922) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 3252 (2215) | 555 | 872 | 555 | 485 | 1.14 |
+| haz_tab_blade | 5923 (168) | 49 | 49 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 21073 (0) | 251 | 251 | 251 | 485 | 0.52 |
+| haz_blade_R_head | 21065 (0) | 262 | 262 | 262 | 485 | 0.54 |
+| bend_outer | 11142 (0) | 262 | 262 | 262 | 725 | 0.36 |
+
+**unicrown t=1.55 R=100 head=5 (drawing) - braking**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 111513 (11769) | 453 | 781 | 453 | 725 | 0.63 |
+| haz_blade_L_dropout | 11510 (925) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11660 (922) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 3252 (2215) | 555 | 872 | 555 | 485 | 1.14 |
+| haz_tab_blade | 5923 (168) | 49 | 49 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 21073 (0) | 251 | 251 | 251 | 485 | 0.52 |
+| haz_blade_R_head | 21065 (0) | 262 | 262 | 262 | 485 | 0.54 |
+| bend_outer | 11142 (0) | 262 | 262 | 262 | 725 | 0.36 |
+
+**unicrown t=1.55 R=100 head=5 (drawing) - disc_brake**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 111513 (11769) | 1423 | 1878 | 1423 | 725 | 1.96 |
+| haz_blade_L_dropout | 11510 (925) | 111 | 111 | 96 | 485 | 0.23 |
+| haz_blade_R_dropout | 11660 (922) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 3252 (2215) | 1378 | 2101 | 1378 | 485 | 2.84 |
+| haz_tab_blade | 5923 (168) | 2006 | 2006 | 1267 | 485 | 4.14 |
+| haz_blade_L_head | 21073 (0) | 1273 | 1273 | 1273 | 485 | 2.62 |
+| haz_blade_R_head | 21065 (0) | 530 | 530 | 530 | 485 | 1.09 |
+| bend_outer | 11142 (0) | 1423 | 1423 | 1423 | 725 | 1.96 |
+
+**unicrown t=1.55 R=100 head=solid (drawing) - static_bending**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 96596 (11825) | 445 | 781 | 445 | 725 | 0.61 |
+| haz_blade_L_dropout | 11430 (923) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11602 (921) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 2865 (2138) | 535 | 910 | 451 | 485 | 1.10 |
+| haz_tab_blade | 5928 (172) | 50 | 50 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 20749 (0) | 251 | 251 | 251 | 485 | 0.52 |
+| haz_blade_R_head | 21126 (0) | 251 | 251 | 251 | 485 | 0.52 |
+| bend_outer | 10975 (0) | 266 | 266 | 266 | 725 | 0.37 |
+
+**unicrown t=1.55 R=100 head=solid (drawing) - braking**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 96596 (11825) | 445 | 781 | 445 | 725 | 0.61 |
+| haz_blade_L_dropout | 11430 (923) | 17 | 17 | 17 | 485 | 0.04 |
+| haz_blade_R_dropout | 11602 (921) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 2865 (2138) | 535 | 910 | 451 | 485 | 1.10 |
+| haz_tab_blade | 5928 (172) | 50 | 50 | 43 | 485 | 0.10 |
+| haz_blade_L_head | 20749 (0) | 251 | 251 | 251 | 485 | 0.52 |
+| haz_blade_R_head | 21126 (0) | 251 | 251 | 251 | 485 | 0.52 |
+| bend_outer | 10975 (0) | 266 | 266 | 266 | 725 | 0.37 |
+
+**unicrown t=1.55 R=100 head=solid (drawing) - disc_brake**
+
+| region | elements (excl. near BC) | peak vM (MPa) | raw peak incl. BC zone | hot-spot peak | yield (MPa) | utilisation |
+|---|---|---|---|---|---|---|
+| body | 96596 (11825) | 1458 | 1911 | 1458 | 725 | 2.01 |
+| haz_blade_L_dropout | 11430 (923) | 111 | 111 | 97 | 485 | 0.23 |
+| haz_blade_R_dropout | 11602 (921) | 14 | 14 | 14 | 485 | 0.03 |
+| haz_ring_steerer | 2865 (2138) | 1292 | 2149 | 1161 | 485 | 2.66 |
+| haz_tab_blade | 5928 (172) | 1998 | 1998 | 1282 | 485 | 4.12 |
+| haz_blade_L_head | 20749 (0) | 1290 | 1290 | 1290 | 485 | 2.66 |
+| haz_blade_R_head | 21126 (0) | 246 | 246 | 246 | 485 | 0.51 |
+| bend_outer | 10975 (0) | 1458 | 1458 | 1458 | 725 | 2.01 |

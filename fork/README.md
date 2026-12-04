@@ -137,13 +137,17 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
   R130 bends overlap the tyre section; crowned clears by 9.6 mm and unicrown R90 by 0.4 mm. The
   baseline dimensions were not changed.
 
-- **Hollow 2 mm unicrown head: very high local stresses.** With the thin-walled head the unicrown results show body
-  peaks of ~1,200-1,600 MPa under static bending (yield 725 MPa) and 4,400-7,300 MPa under the disc case, mostly in
-  `haz_blade_L_head`. They rise with mesh refinement (peaks sit at the head's bottom rim where the tyre-clearance cut leaves a
-  knife-edge against the blade tube, and where the blades butt against a single 2 mm shell), so treat them as "the head
-  as modelled does not carry these loads" rather than as converged stress values; the crowned variant stays far
-  lower (body ~320 MPa static). Comparing variants is still meaningful; a thicker `unicrown.head_wall`
-  or a rim fillet is the obvious next design step.
+- **Head wall sweep (drawing preset, `unicrown.head_wall`):** the 2 mm wall is too thin - body peaks 1,179 MPa and head weld
+  band 2,213 MPa under static bending (yield 725 / 485 MPa). Mass / static-bending body peak / worst weld-band peak:
+  2 mm 1,232 g / 1,179 / 2,213 MPa; 3 mm 1,257 g / 1,101 / 830; **4 mm 1,281 g / 443 / 566 (ring_steerer)**; 5 mm 1,303 g / 453 / 555;
+  solid 1,398 g / 445 / 535 MPa. From 4 mm the body is under yield for static bending and the peak moves to the
+  steerer / race-seat weld band (about 1.15 x the annealed yield); more wall than 4 mm buys little. The disc-brake case
+  stays above yield in every variant (body 1,400-4,400 MPa), so the case itself (1000 N rearward + caliper reaction at
+  the tab) is the limiting one. Single linear load cases: compare, do not certify. The 2 mm numbers keep rising with mesh
+  refinement (peaks at the head's bottom rim, where the tyre-clearance cut leaves a knife-edge against the blade tube).
+- **gmsh abort:** the high-order optimiser aborts (uncatchable) for some `mesh.size_head` values on this geometry; with it
+  off, the quadratic elements invert. The head-wall runs therefore use `size_head` 1.5 (2, 3, 5 mm), 1.6 (4 mm) and 2.0 (solid),
+  chosen by trial; the tag of each run does not record it.
 - **Static bending vs braking differ slightly for some unicrown configs** (R130 w1.2: 17.79 vs 17.71 mm; R130 w1.4:
   16.55 vs 15.81 mm), though the two cases are the same load with opposite sign and the model is linear; the crowned and
   other unicrown cases agree exactly. Cause not found (suspect the solver or mesh state on those two runs).

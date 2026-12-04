@@ -208,7 +208,7 @@ def _mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh
         gmsh.option.setNumber("Mesh.Algorithm", getattr(mp, "algorithm_2d", 6))  # 6 = frontal-Delaunay 2D
         gmsh.option.setNumber("Mesh.Algorithm3D", 1)  # Delaunay
         gmsh.option.setNumber("Mesh.ElementOrder", mp.order)
-        gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
+        gmsh.option.setNumber("Mesh.HighOrderOptimize", getattr(mp, "high_order_optimize", 1))
         gmsh.option.setNumber("General.NumThreads", 1)  # reproducible meshes
         alg_used = getattr(mp, "algorithm_2d", 6)
         gmsh.model.mesh.generate(3)
