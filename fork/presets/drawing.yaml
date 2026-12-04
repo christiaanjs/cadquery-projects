@@ -33,3 +33,6 @@ disc:
   rotor_diameter: 160      # drawing
 wheel:
   tyre_outer_diameter: 722 # drawing
+
+mesh:
+  size_head: 1.5           # 1.4 makes the gmsh high-order optimiser abort (ScaledJac) on this geometry

@@ -133,6 +133,22 @@ def _classify_surfaces(cad: ForkCAD, nodes, tris):
 
 
 def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
+    """Mesh the fork; if gmsh rejects the surface mesh ("overlapping facets", a sliver-face geometry) retry with
+    the MeshAdapt (1) and Delaunay (2) surface algorithms. The algorithm used is recorded in the mesh stats."""
+    mp = cad.P.mesh
+    first = getattr(mp, "algorithm_2d", 6)
+    for alg in dict.fromkeys([first, 1, 2]):
+        mp.algorithm_2d = alg
+        try:
+            return _mesh_fork(cad, out_dir, scale, verbose)
+        except Exception as exc:
+            if "overlapping facets" not in str(exc) or alg == 2:
+                raise
+        finally:
+            mp.algorithm_2d = first
+
+
+def _mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
     """scale multiplies every element size (0.7 ~ one refinement level)."""
     P, L = cad.P, cad.L
     mp = P.mesh
@@ -172,15 +188,29 @@ def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
         gmsh.model.mesh.field.setNumber(f2, "SizeMax", size_far)
         gmsh.model.mesh.field.setNumber(f2, "DistMin", mp.refine_dist)
         gmsh.model.mesh.field.setNumber(f2, "DistMax", mp.refine_dist * 3)
-        gmsh.model.mesh.field.setAsBackgroundMesh(f2)
+        bg = f2
+        if L.variant == "unicrown" and getattr(mp, "size_head", None):
+            # thin-walled head: resolve the shell (size_head ~ wall) over the head + race-seat spigot volume
+            ro = P.unicrown.head_od / 2 + 1.0
+            fb = gmsh.model.mesh.field.add("Box")
+            gmsh.model.mesh.field.setNumber(fb, "VIn", mp.size_head * scale)
+            gmsh.model.mesh.field.setNumber(fb, "VOut", size_far)
+            for k, v in dict(XMin=-ro, XMax=ro, YMin=-ro, YMax=ro, ZMin=L.z_sb - 1.0,
+                             ZMax=P.race_seat.height + 1.0, Thickness=6.0).items():
+                gmsh.model.mesh.field.setNumber(fb, k, v)
+            fm = gmsh.model.mesh.field.add("Min")
+            gmsh.model.mesh.field.setNumbers(fm, "FieldsList", [f2, fb])
+            bg = fm
+        gmsh.model.mesh.field.setAsBackgroundMesh(bg)
         gmsh.option.setNumber("Mesh.MeshSizeFromPoints", 0)
         gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 0)
         gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
-        gmsh.option.setNumber("Mesh.Algorithm", 6)  # frontal-Delaunay 2D
+        gmsh.option.setNumber("Mesh.Algorithm", getattr(mp, "algorithm_2d", 6))  # 6 = frontal-Delaunay 2D
         gmsh.option.setNumber("Mesh.Algorithm3D", 1)  # Delaunay
         gmsh.option.setNumber("Mesh.ElementOrder", mp.order)
         gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
         gmsh.option.setNumber("General.NumThreads", 1)  # reproducible meshes
+        alg_used = getattr(mp, "algorithm_2d", 6)
         gmsh.model.mesh.generate(3)
         gmsh.model.mesh.setOrder(mp.order)
 
@@ -222,7 +252,7 @@ def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
     mesh.stats = dict(
         n_nodes=len(nodes), n_tets=len(tets), min_sicn=float(np.min(q)), mean_edge=float(h_edge.mean()),
         mesh_volume_mm3=float(vol.sum()), cad_volume_mm3=cad.volume_mm3, scale=scale,
-        wall_over_edge=float(P.blades.wall / h_edge.mean()),
+        wall_over_edge=float(P.blades.wall / h_edge.mean()), algorithm_2d=int(alg_used),
     )
     write_msh(mesh, out_dir / "fork.msh")
     return mesh

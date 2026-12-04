@@ -3,33 +3,35 @@ Configuration: unicrown_w1.4_R110.  Mesh scale multiplies every element size (sm
 
 **braking** - peak von Mises per region (MPa, outside the keep-out zone)
 
-| level | scale | tets | axle defl. (mm) | body | blade_L_dropout | blade_R_dropout | ring_steerer | blade_L_plate | blade_R_plate | tab_blade | blade_L_steerer | ring_blade_L | blade_R_steerer | ring_blade_R | bend_outer | worst HAZ |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | 1.8 | 47765 | 14.505 | 289 | 134 | 132 | 387 | 320 | 330 | 55 | 192 | 287 | 191 | 298 | 262 | 387 |
-| 1 | 1.4 | 84799 | 14.554 | 291 | 173 | 180 | 386 | 361 | 375 | 58 | 194 | 330 | 192 | 332 | 261 | 386 |
-| 2 | 1.0 | 190151 | 14.569 | 291 | 201 | 204 | 399 | 409 | 419 | 57 | 209 | 389 | 207 | 400 | 269 | 419 |
+| level | scale | tets | axle defl. (mm) | body | blade_L_dropout | blade_R_dropout | ring_steerer | tab_blade | blade_L_head | blade_R_head | bend_outer | worst HAZ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 1.8 | 51362 | 17.016 | 778 | 131 | 136 | 339 | 55 | 1001 | 1005 | 263 | 1005 |
+| 1 | 1.5 | 71996 | 17.108 | 1050 | 154 | 154 | 346 | 55 | 1123 | 1101 | 267 | 1123 |
+| 2 | 1.2 | 127757 | 17.155 | 1163 | 177 | 178 | 462 | 57 | 1220 | 1218 | 264 | 1220 |
+| 3 | 1.0 | 187501 | 17.214 | 1318 | 187 | 188 | 465 | 60 | 1402 | 1374 | 268 | 1402 |
 
-Hot-spot peak (HAZ, elements closer than `post.toe_exclude_mm` to the weld line left out): 220, 264, 277 MPa; successive change +20.1%, +4.8%.
+Hot-spot peak (HAZ, elements closer than `post.toe_exclude_mm` to the weld line left out): 1005, 1123, 1220, 1402 MPa; successive change +11.8%, +8.6%, +14.9%.
 
-Change in worst-HAZ peak between successive levels: -0.4%, +8.6%; axle deflection change last level: +0.10%.
+Change in worst-HAZ peak between successive levels: +11.8%, +8.6%, +14.9%; axle deflection change last level: +0.34%.
 
-Per-region change, last refinement: blade_L_dropout +16.5%, blade_R_dropout +13.0%, ring_steerer +3.5%, blade_L_plate +13.4%, blade_R_plate +11.8%, tab_blade -1.0%, blade_L_steerer +7.5%, ring_blade_L +17.6%, blade_R_steerer +8.2%, ring_blade_R +20.5%
+Per-region change, last refinement: blade_L_dropout +5.7%, blade_R_dropout +6.1%, ring_steerer +0.5%, tab_blade +4.2%, blade_L_head +14.9%, blade_R_head +12.8%
 
 **disc_brake** - peak von Mises per region (MPa, outside the keep-out zone)
 
-| level | scale | tets | axle defl. (mm) | body | blade_L_dropout | blade_R_dropout | ring_steerer | blade_L_plate | blade_R_plate | tab_blade | blade_L_steerer | ring_blade_L | blade_R_steerer | ring_blade_R | bend_outer | worst HAZ |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | 1.8 | 47765 | 27.639 | 1363 | 371 | 132 | 959 | 989 | 545 | 1555 | 1506 | 1130 | 783 | 458 | 1363 | 1555 |
-| 1 | 1.4 | 84799 | 27.748 | 1350 | 425 | 180 | 883 | 1144 | 599 | 1698 | 1585 | 1279 | 800 | 532 | 1350 | 1698 |
-| 2 | 1.0 | 190151 | 27.779 | 1368 | 491 | 204 | 1009 | 1477 | 658 | 2149 | 1675 | 1495 | 754 | 629 | 1367 | 2149 |
+| level | scale | tets | axle defl. (mm) | body | blade_L_dropout | blade_R_dropout | ring_steerer | tab_blade | blade_L_head | blade_R_head | bend_outer | worst HAZ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 1.8 | 51362 | 34.512 | 2911 | 429 | 136 | 811 | 1490 | 4457 | 801 | 1399 | 4457 |
+| 1 | 1.5 | 71996 | 34.703 | 4070 | 515 | 154 | 819 | 1690 | 4966 | 1036 | 1404 | 4966 |
+| 2 | 1.2 | 127757 | 34.802 | 4465 | 608 | 178 | 1209 | 1931 | 5379 | 1527 | 1416 | 5379 |
+| 3 | 1.0 | 187501 | 34.934 | 4810 | 627 | 188 | 1189 | 2252 | 6169 | 1287 | 1424 | 6169 |
 
-Hot-spot peak (HAZ, elements closer than `post.toe_exclude_mm` to the weld line left out): 959, 1083, 1370 MPa; successive change +13.0%, +26.5%.
+Hot-spot peak (HAZ, elements closer than `post.toe_exclude_mm` to the weld line left out): 4457, 4966, 5379, 6169 MPa; successive change +11.4%, +8.3%, +14.7%.
 
-Change in worst-HAZ peak between successive levels: +9.2%, +26.5%; axle deflection change last level: +0.11%.
+Change in worst-HAZ peak between successive levels: +11.4%, +8.3%, +14.7%; axle deflection change last level: +0.38%.
 
-Per-region change, last refinement: blade_L_dropout +15.5%, blade_R_dropout +13.0%, ring_steerer +14.3%, blade_L_plate +29.1%, blade_R_plate +9.9%, tab_blade +26.5%, blade_L_steerer +5.7%, ring_blade_L +16.9%, blade_R_steerer -5.8%, ring_blade_R +18.3%
+Per-region change, last refinement: blade_L_dropout +3.2%, blade_R_dropout +6.1%, ring_steerer -1.6%, tab_blade +16.6%, blade_L_head +14.7%, blade_R_head -15.7%
 
 **Verdict (criterion: peak HAZ stress changes < 5% on the last refinement):**
 
-- braking: raw worst-HAZ peak changed 8.6% -> FAIL; largest single-band change 20.5% -> FAIL; hot-spot HAZ peak changed 4.8% -> PASS
-- disc_brake: raw worst-HAZ peak changed 26.5% -> FAIL; largest single-band change 29.1% -> FAIL; hot-spot HAZ peak changed 26.5% -> FAIL
+- braking: raw worst-HAZ peak changed 14.9% -> FAIL; largest single-band change 14.9% -> FAIL; hot-spot HAZ peak changed 14.9% -> FAIL
+- disc_brake: raw worst-HAZ peak changed 14.7% -> FAIL; largest single-band change 16.6% -> FAIL; hot-spot HAZ peak changed 14.7% -> FAIL

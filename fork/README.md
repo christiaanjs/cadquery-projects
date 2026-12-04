@@ -96,7 +96,7 @@ needs several million elements and does not fit in memory here. The meshes used 
 the wall; the tool measures how many tets a radial line through the blade wall actually crosses (reported per run in the
 report's Mesh table), which is the number to look at, and it is **not** a guaranteed 3. Global quantities (axle
 deflection, body stress) converge; weld-toe peaks do not (below). The finest mesh that solves with the direct solver on a
-16 GB machine is `--scale 1.0` (~190k tets for the unicrown, ~11 GB).
+16 GB machine is `--scale 1.0` (~190k tets for the unicrown, ~11 GB; `mesh.refine_dist` 9 mm and `mesh.size_head` 1.4 mm keep it in that range).
 
 ## How to read the results
 
@@ -137,6 +137,21 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
   R130 bends overlap the tyre section; crowned clears by 9.6 mm and unicrown R90 by 0.4 mm. The
   baseline dimensions were not changed.
 
+- **Hollow 2 mm unicrown head: very high local stresses.** With the thin-walled head the unicrown results show body
+  peaks of ~1,200-1,600 MPa under static bending (yield 725 MPa) and 4,400-7,300 MPa under the disc case, mostly in
+  `haz_blade_L_head`. They rise with mesh refinement (peaks sit at the head's bottom rim where the tyre-clearance cut leaves a
+  knife-edge against the blade tube, and where the blades butt against a single 2 mm shell), so treat them as "the head
+  as modelled does not carry these loads" rather than as converged stress values; the crowned variant stays far
+  lower (body ~320 MPa static). Comparing variants is still meaningful; a thicker `unicrown.head_wall`
+  or a rim fillet is the obvious next design step.
+- **Static bending vs braking differ slightly for some unicrown configs** (R130 w1.2: 17.79 vs 17.71 mm; R130 w1.4:
+  16.55 vs 15.81 mm), though the two cases are the same load with opposite sign and the model is linear; the crowned and
+  other unicrown cases agree exactly. Cause not found (suspect the solver or mesh state on those two runs).
+- **Mesh fallback:** if gmsh rejects the surface mesh ("overlapping facets"), `mesh_fork` retries with MeshAdapt/Delaunay;
+  the algorithm used is stored in the mesh stats (`algorithm_2d`). `unicrown_w1.4_R90` needed it.
+- **Preset values:** the drawing preset's axle-to-crown / offset were set to 410 / 55 at the user's request, so the preset
+  is no longer a literal copy of the drawing's 405 / 50.
+
 ## Manufacturer-drawing preset
 
 `fork/presets/drawing.yaml` holds the parameters read off the manufacturer drawing "Ti Gravel Fork D28.6-405-50 D(FM)
@@ -146,4 +161,4 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
 the blade **centre-line** radius; the blade spacing (136.2 centre to centre) is scaled off the picture; the Ø50 head is
 modelled hollow with a 2.0 mm wall (assumed) and a circular tyre-clearance cut underneath. Drawing features **not modelled**: flat-mount hole pattern and the 7.5 deg tab angle, mid-blade and
 R5/R80 eyelets, the Ø6.3 cable hole, M12x1.5 thread detail. Viewer variant `drawing`; FEA: `python -m forkfea run
---preset drawing` (not yet run for the new geometry).
+--preset drawing` (run: `unicrown_w1.55_R100_drawing` in the report). The preset also sets `mesh.size_head: 1.5`, because 1.4 makes the gmsh high-order optimiser abort on this geometry.
