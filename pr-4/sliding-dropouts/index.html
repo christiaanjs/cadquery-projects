@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Sliding dropouts (UDH / thru-axle) — CadQuery Projects</title><style>
+:root { color-scheme: light dark; --bg:#f6f7f9; --fg:#1b1f24; --muted:#667; --card:#fff; --line:#dde1e6; --accent:#1a6bb5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e6e8eb; --muted:#9aa3ad; --card:#1d2026; --line:#2e333b; --accent:#6db3f2; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif; }
+main { max-width:1100px; margin:0 auto; padding:24px 16px 64px; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+h1 { margin:.2em 0 .1em; font-size:1.7rem; } h2 { margin:2em 0 .6em; font-size:1.2rem; border-bottom:1px solid var(--line); padding-bottom:.25em; }
+h3 { margin:1.4em 0 .4em; font-size:1rem; }
+.meta, .muted { color:var(--muted); font-size:.85rem; }
+.tag { display:inline-block; font-size:.75rem; padding:1px 8px; border:1px solid var(--line); border-radius:99px; margin-right:4px; color:var(--muted); background:var(--card); cursor:pointer; }
+.tag.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; color:inherit; display:block; }
+.card:hover { border-color:var(--accent); text-decoration:none; }
+.card img { width:100%; aspect-ratio:3/2; object-fit:contain; background:#fff; display:block; border-bottom:1px solid var(--line); }
+.card div { padding:10px 12px; } .card strong { display:block; }
+.viewer { width:100%; height:520px; border:1px solid var(--line); border-radius:10px; background:#1a1a2e; }
+.drawings { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+.drawings a { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; display:block; }
+.drawings img { width:100%; display:block; } .drawings span { display:block; padding:3px 10px; font-size:.8rem; background:var(--card); color:var(--muted); }
+table { border-collapse:collapse; width:100%; font-size:.9rem; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); } th { color:var(--muted); font-weight:600; font-size:.8rem; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.dl a { display:inline-block; margin:0 6px 6px 0; padding:2px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); font-size:.85rem; }
+.readme { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 20px 12px; }
+.readme h1 { display:none; }
+.sw { display:inline-block; width:10px; height:10px; border-radius:2px; border:1px solid #8884; margin-right:6px; }
+code { background:#8882; padding:1px 4px; border-radius:4px; }
+details summary { cursor:pointer; color:var(--muted); }
+.vnav { margin:10px 0 4px; } .vnav a, .vnav b { display:inline-block; margin:0 6px 6px 0; padding:3px 12px; border:1px solid var(--line); border-radius:99px; background:var(--card); font-size:.85rem; }
+.vnav b { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+td.set, .set code { font-weight:600; color:var(--accent); }
+.overrides { margin:4px 0 0; font-size:.82rem; color:var(--muted); }
+</style></head>
+<body><main><p class="meta"><a href="../">← All projects</a></p><h1>Sliding dropouts (UDH / thru-axle)</h1><div><span class="tag">bike</span><span class="tag">mechanical</span></div><p>Parametric left/right sliding dropout inserts: SRAM UDH + 12 mm thru-axle, flat/post/IS brake mount, axle X/Y and hub-width offsets.</p><h2>Variants</h2><div class="grid"><a class="card" href="tange-is/"><img loading="lazy" src="tange-is/assembly-iso.svg" alt=""><div><strong>Tange layout, IS mount</strong><span class="muted">Tange-style proportions with the axle at the nominal position, IS brake mount, 142 hub.</span><p class="overrides set"><code>axle_offset_x = 0.0</code> · <code>axle_offset_y = 0.0</code> · <code>brake_mount = is</code></p></div></a><a class="card" href="flat-offset-148/"><img loading="lazy" src="flat-offset-148/assembly-iso.svg" alt=""><div><strong>Flat mount, axle 32 back &amp; up, 148 hub</strong><span class="muted">Axle 32 mm rearward and 32 mm up from the Tange position, flat-mount brake, 148 hub on the 149 mm (142 OLD + 7) seats, with a bent plate.</span><p class="overrides set"><code>axle_offset_x = 32.0</code> · <code>axle_offset_y = 32.0</code> · <code>brake_mount = flat</code> · <code>hub_old = 148.0</code> · <code>hub_offset_mode = bend</code></p></div></a><a class="card" href="is-offset-148/"><img loading="lazy" src="is-offset-148/assembly-iso.svg" alt=""><div><strong>IS mount, axle 24 back &amp; up, 148 hub</strong><span class="muted">IS brake mount, 148 hub on the 149 mm (142 OLD + 7) seats, with a bent plate. 24 mm back and up is the smallest equal offset that lets the bend clear the frame plate (about 23.75 mm with the bend ending 2 mm before the axle boss).</span><p class="overrides set"><code>axle_offset_x = 24.0</code> · <code>axle_offset_y = 24.0</code> · <code>brake_mount = is</code> · <code>hub_old = 148.0</code> · <code>hub_offset_mode = bend</code> · <code>bend_start = 29.0</code></p></div></a><a class="card" href="is-32-conversion/"><img loading="lazy" src="is-32-conversion/assembly-iso.svg" alt=""><div><strong>IS mount, axle 32 back &amp; up</strong><span class="muted">IS brake mount, offset for 32&quot; wheel conversion.</span><p class="overrides set"><code>axle_offset_x = 32.0</code> · <code>axle_offset_y = 32.0</code> · <code>brake_mount = is</code> · <code>caliper_mount_angle = 30.0</code></p></div></a></div><h2>About</h2><div class="readme"><h1>Sliding dropouts (UDH / thru-axle)</h1>
+<p>Parametric left and right sliding dropout inserts for a 12 mm thru-axle rear end:</p>
+<ul>
+<li><strong>Right (drive):</strong> SRAM UDH hangerless interface (coaxial hanger / Full Mount RD).</li>
+<li><strong>Left (non-drive):</strong> thru-axle boss and a choice of rear brake mount: flat (34 mm), post (74 mm),
+  IS2000 (51 mm) or none, positioned for any rotor size.</li>
+<li>Both: axle X/Y offset from the frame's nominal position, and a hub width offset to fit a wider
+  (or narrower) hub than the frame was built for.</li>
+</ul>
+<h2>Status</h2>
+<p><strong>draft.</strong> Geometry follows the specs in this folder but has not been checked against SRAM's 3D
+clearance models or a real caliper. Not yet made.</p>
+<h2>Models</h2>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dropout_right</code></td>
+<td>drive-side insert (UDH)</td>
+</tr>
+<tr>
+<td><code>dropout_left</code></td>
+<td>non-drive insert with brake mount</td>
+</tr>
+<tr>
+<td><code>assembly</code></td>
+<td>both inserts in their frame socket plates, with thru-axle, hub and rotor (translucent refs)</td>
+</tr>
+</tbody>
+</table>
+<p>Shared parameters are <code>PARAMS</code> in <code>models/_common.py</code>; side-specific ones are <code>RIGHT_PARAMS</code>,
+<code>LEFT_PARAMS</code> and <code>FRAME_PLATE</code> there too. <code>dropout_left.py</code> / <code>dropout_right.py</code> merge them into
+their own <code>PARAMS</code>, and <code>assembly.py</code> uses all of them, so edit <code>_common.py</code> to change both sides together.</p>
+<h2>Variants</h2>
+<p>The site publishes three variants (set in <code>project.toml</code> under <code>[[variants]]</code>), each with its own
+page, drawings and downloads:</p>
+<table>
+<thead>
+<tr>
+<th>variant</th>
+<th>brake</th>
+<th>axle offset (x / y)</th>
+<th>hub</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tange-is</code></td>
+<td>IS mount</td>
+<td>0 / 0 (Tange proportions)</td>
+<td>142 on 149 seats (the default)</td>
+</tr>
+<tr>
+<td><code>flat-offset-148</code></td>
+<td>flat mount</td>
+<td>32 / 32 (back and up)</td>
+<td><code>hub_old</code> = 148 on 149 seats, bent plate</td>
+</tr>
+<tr>
+<td><code>is-offset-148</code></td>
+<td>IS mount</td>
+<td>24 / 24 (back and up)</td>
+<td><code>hub_old</code> = 148 on 149 seats, bent plate, <code>bend_start</code> = 29</td>
+</tr>
+</tbody>
+</table>
+<p>For <code>is-offset-148</code>, 24 mm is the smallest equal back-and-up offset at which the bent plate clears the
+frame plate. With the bend ending 2 mm before the axle boss, the limit is about 23.75 mm; below that,
+either the bend doesn't fit or the raised axle region overlaps the frame plate.</p>
+<p><code>cqp build sliding-dropouts</code> builds all three. <code>cqp render sliding-dropouts --variant tange-is</code> previews
+one; without <code>--variant</code> the <code>PARAMS</code> defaults below are used.</p>
+<h2>Construction</h2>
+<p>Modelled on the Tange sliding inserts in the pictures here (<code>tange-*.jpg/png</code>). The default
+proportions are measured off those pictures, scaled from each axle hole: a flat plate running from
+the axle boss up and forward to a raised oval <strong>key</strong>. The key centre is about 33 mm ahead of the
+axle and 26 mm above it, and holds two M5 clamp bolts at an 18 mm pitch. Each insert sits on the
+<strong>inboard</strong> face of the frame's socket plate with its key riding in the frame slot (<code>slot_travel</code>
+of adjustment). The bolts go through an outer clamp plate and the slot into tapped holes in the
+key; an M4 adjuster screw is tapped into the tongue's front end. The frame plate is cut away around
+the axle boss over the slide travel, so the boss can be as thick as the interface needs. The
+<code>assembly</code> build reports any overlap between each insert and its frame plate.</p>
+<p>The key, bolt and tongue defaults reproduce the Tange layout around the axle's nominal position.
+The axle offsets then move the axle 32 mm back and 32 mm up from there by default, so the plate
+reaches further back and up to the boss than on the Tange parts. Set both offsets to 0 for the
+Tange proportions.</p>
+<p><strong>Outline.</strong> Each plate starts as the convex hull of the axle boss, the tongue corners and the
+brake bosses: one circle per IS ear, and circles at the rounded corners of each post block and the
+flat tab. Reliefs then replace straight hull edges with smooth concave curves, as on the Tange
+parts. The outline follows the first feature's circle a little further round, then a cubic Bézier
+runs tangent-continuously into the next feature's circle, so there are no corners to fillet.</p>
+<p>Each section can be switched on or off: <code>relieve_brake_posts</code>, <code>relieve_brake_axle</code>,
+<code>relieve_slider_brake</code> (key region to brake mount) and <code>relieve_axle_slider</code>. The last is off by
+default, so no variant relieves between the key and the axle. The relief used on each edge is the
+largest (by area removed) that:
+- stays within <code>relief_max_depth</code> and <code>relief_max_ratio</code> × the edge length;
+- keeps <code>relief_margin</code> clear of the key (including its slide), the adjuster hole, the side of each
+  brake boss facing the plate, the IS ear rings and the UDH stop face;
+- doesn't cut into any other feature.</p>
+<p><code>cqp build</code> prints each relief's depth and edge length.</p>
+<p><strong>Frame / hub interface.</strong> The model takes two spacings, both face to face (twice the distance from
+the centreline), plus the gap between them:
+- <code>frame_seat_span</code>: the frame's insert seats. The frame fixes this, and the slider region sits on it.
+  The default 149 is the UDH native fit for a 142 hub (OLD + 7).
+- <code>hub_old</code>: the target hub width (OLD, end face to end face).
+- <code>hub_gap</code>: the gap per side between each hub end face and the insert's inboard face in the axle
+  region (3.5 for UDH, which gives the spec's OLD + 7). That face is at <code>hub_old / 2 + hub_gap</code>.</p>
+<p>The axle region therefore sits <code>step = hub_old / 2 + hub_gap - frame_seat_span / 2</code> per side outboard
+of the seat (or inboard, if negative). <code>cqp build</code> prints the spacings, the step, and whether the
+insert face spacing is within the UDH limit (OLD + 7, -0/+3). For example, 149 seats with a 148 hub
+(<code>hub_old = 148</code>) is a 3.0 mm step per side: a wider hub on a frame built for 142.</p>
+<p><em>Example: a frame built for a flat dropout plate with a 135 mm QR hub, with a 142 mm thru-axle insert
+in the same seats.</em> A QR dropout bears on the hub locknuts, so the seat spacing is 135. Use
+<code>frame_seat_span = 135</code>, <code>hub_old = 142</code>, <code>hub_gap = 3.5</code>: the insert faces end up 149 apart (UDH
+OLD + 7), a 7 mm step per side. That needs <code>bend</code> mode (the 9 mm plate can't be thinned by 7), and
+the bend has to fit between the key slot and the axle boss: with the axle at the Tange position it
+doesn't, while 32 mm back and up with <code>bend_start</code> = 30 works.</p>
+<p><strong>Hub offset bend.</strong> With <code>hub_offset_mode = "bend"</code> the plate keeps its full thickness. The slider
+region stays on the frame seat and the axle region steps out by <code>step</code>, joined by a sloped joggle
+(<code>bend_start</code> / <code>bend_length</code>) whose bend lines run square to the line from the key to the axle.
+<code>thin</code> mode instead thins the whole plate by <code>step</code>.</p>
+<p>The bend must fit between the key slot and the axle boss. <code>cqp build</code> fails with a message if it
+doesn't fit before the boss. In the assembly, when the axle region sits outboard of the seat, the
+frame plate is cut back past the bend over the whole slide travel, because that part of the insert
+passes through the plane of the plate. The build reports any remaining insert / frame-plate overlap,
+and warns if the cut reaches the key slot ("start the bend further from the key"). Where the axle
+region is outboard of a native wide-hub frame's inboard face it also sits closer to the cassette and
+chain on the drive side, so check clearance there.</p>
+<p>Coordinates: origin = the frame's nominal axle centre, X forward, Z up, +Y = left. The <code>front</code> view
+looks at the drive side; <code>back</code> at the brake side.</p>
+<h2>Key parameters</h2>
+<table>
+<thead>
+<tr>
+<th>parameter</th>
+<th>default</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hub_gap</code></td>
+<td>3.5</td>
+<td>per side: gap between the hub end face and the insert's inboard face (UDH: OLD + 7)</td>
+</tr>
+<tr>
+<td><code>frame_seat_span</code></td>
+<td>149</td>
+<td>face-to-face spacing of the frame's insert seats</td>
+</tr>
+<tr>
+<td><code>hub_old</code></td>
+<td>142</td>
+<td>target hub width (OLD, end face to end face)</td>
+</tr>
+<tr>
+<td><code>hub_offset_mode</code></td>
+<td>bend</td>
+<td><code>bend</code>: full-thickness plate with a joggle, so the axle region sits <code>step</code> outboard of the slider region. <code>thin</code>: the whole plate gets thinner by <code>step</code> instead</td>
+</tr>
+<tr>
+<td><code>bend_start</code> / <code>bend_length</code></td>
+<td>30 / 8</td>
+<td>where the bend starts (from the key centre towards the axle) and its sloped length</td>
+</tr>
+<tr>
+<td><code>relieve_brake_posts</code> / <code>relieve_brake_axle</code> / <code>relieve_slider_brake</code> / <code>relieve_axle_slider</code></td>
+<td>on / on / on / off</td>
+<td>relieve that section of the outline</td>
+</tr>
+<tr>
+<td><code>relief_max_depth</code> / <code>relief_max_ratio</code></td>
+<td>12 / 0.35</td>
+<td>deepest a relief may cut in from the hull edge, absolutely and as a fraction of the edge length</td>
+</tr>
+<tr>
+<td><code>relief_margin</code> / <code>relief_min_chord</code></td>
+<td>4 / 15</td>
+<td>material kept around the key, adjuster, brake bosses and the UDH stop; shortest edge worth relieving</td>
+</tr>
+<tr>
+<td><code>brake_edge_radius</code></td>
+<td>3</td>
+<td>rounds the post-mount and flat-mount boss corners in the side profile</td>
+</tr>
+<tr>
+<td><code>axle_offset_x</code></td>
+<td>32</td>
+<td>+ moves the axle rearward (longer chainstays), measured from the Tange-proportioned position</td>
+</tr>
+<tr>
+<td><code>axle_offset_y</code></td>
+<td>32</td>
+<td>+ moves the axle up</td>
+</tr>
+<tr>
+<td><code>bolt_x</code> / <code>bolt_z</code> / <code>bolt_pitch</code></td>
+<td>24 / 26 / 18</td>
+<td>first clamp bolt position ahead of / above the nominal axle, and bolt spacing</td>
+</tr>
+<tr>
+<td><code>key_length</code> / <code>key_width</code> / <code>key_height</code></td>
+<td>31 / 10 / 3</td>
+<td>raised key that rides in the frame slot (keep <code>key_height</code> below the frame plate thickness)</td>
+</tr>
+<tr>
+<td><code>tongue_length</code> / <code>tongue_height</code></td>
+<td>56 / 24</td>
+<td>plate extent ahead of the axle, and height around the key line</td>
+</tr>
+<tr>
+<td><code>plate_thickness</code></td>
+<td>9</td>
+<td>insert plate thickness at zero hub offset (min <code>min_plate_thickness</code> = 4)</td>
+</tr>
+<tr>
+<td><code>brake_mount</code></td>
+<td>flat</td>
+<td><code>flat</code>, <code>post</code>, <code>is</code> or <code>none</code></td>
+</tr>
+<tr>
+<td><code>rotor</code></td>
+<td>160</td>
+<td>rotor diameter the mount is positioned for</td>
+</tr>
+<tr>
+<td><code>caliper_mount_angle</code></td>
+<td>None</td>
+<td>rotates the caliper mount about the axle in degrees (0 = mount line along +X, face up). <code>None</code> uses the angle measured off the Tange insert for that mount: flat 55, post 38, IS 51</td>
+</tr>
+<tr>
+<td><code>nds_thickness_D</code></td>
+<td>15</td>
+<td>UDH sheet 3 "D": hub face → axle-head face; sets axle length L1 = D + OLD + 17</td>
+</tr>
+</tbody>
+</table>
+<h2>Interface dimensions used</h2>
+<p><strong>UDH (drive side), from <code>udh_frame_spec.py</code> / <code>udh-spec.pdf</code> sheets 1–3:</strong>
+- Frame span (inboard faces) OLD + 7, so with <code>hub_gap</code> = 3.5 each inboard face sits at (hub OLD + 7)/2.
+- Hanger pocket 4 deep from the inboard face (floor = datum B), radius 15.5 (R15 MIN + position tol.).
+- 12.5 from datum B to the outboard face, so the boss is 16.5 thick. Ø20.05 bore (20 +0.1/0).
+- Forward rotational stop: pocket wall 14.4 from the axle, normal 30° above +X (forward-up). The
+  build checks its contact area is ≥ 10 mm². The pocket is open behind and below the axle for the
+  ≥ 60° backward rotation.
+- Boss outer radius 18 (R14.5–19.0).</p>
+<p><strong>Non-drive:</strong> Ø26 hub-contact protrusion 3.5 mm proud of the inboard face (sheet 1 "alternative
+design", Ø25 min), Ø12.2 axle hole, axle-head face at OLD/2 + D.</p>
+<p><strong>Brake (from <code>disc_brake_mounts.py</code>):</strong> face/bolt ordinates from Verdone's linear model for the
+chosen rotor. Lateral position: hub rotor inner face (142: 53.25, 148: 55.25) plus the mount's
+screw offset (post 9.55, flat 12.20, IS 15.25). Bosses are kept <code>rotor_clearance</code> (2 mm) outboard of
+the rotor. Post: M6 tapped, 13 deep, on the bolt plane. Flat: M5 clearance holes through the tab
+with a Ø10 counterbore under it for the bolt heads. IS: Ø6.2 plain holes in separate ears, as on
+the Tange IS insert.</p>
+<h2>Notes and caveats</h2>
+<ul>
+<li><code>udh_frame_spec.py</code> labels the 12.5 mm as "recess floor to inboard face". In Section Z-Z the
+  hanger is on the left (inboard) and the 12.5 runs from datum B to the right-hand face, so it is
+  modelled here as datum B to the <strong>outboard</strong> face. Check this against the PDF.</li>
+<li><code>disc_brake_mounts.py</code> has <code>threaded_in_frame=True</code> for flat mount but also says the bolts go in
+  from below the chainstay. The model uses clearance holes; change <code>flat_hole_dia</code> to 4.2 for M5 threads.</li>
+<li>The caliper mount angle (<code>caliper_mount_angle</code>) is free: rotating the caliper about the axle
+  keeps it on the rotor. The defaults copy the Tange inserts, but those were measured off small
+  product pictures; pick an angle that clears your stays and caliper. The web joining the mount to
+  the insert is a plain convex hull in the plate plane.</li>
+<li>Rotor lateral data only covers 142 and 148 mm hubs. Other hub widths raise an error unless
+  <code>brake_mount = "none"</code>.</li>
+<li><strong>Rotor shift with hub width:</strong> the brake mount follows the actual hub's rotor position
+  from <code>disc_brake_mounts.ROTOR_FACE_FROM_CENTER</code>: 53.25 for 142, 55.25 for 148. So a hub 6 mm wider
+  moves the rotor out <strong>2.0 mm</strong>, not 3.0 mm (half the extra width), even though the hub
+  faces move 3.0 mm. Verdone gives 53.25 in his list and 52.25 in his equation text for 142 (see
+  the note in <code>disc_brake_mounts.py</code>). 52.25 would give exactly 3.0 mm, which matches Boost moving
+  the whole hub 3 mm per side. Confirm which value is right before machining a brake mount.</li>
+<li>Verdone's model diverges from Shimano's post-mount numbers at 180/203 mm (see
+  <code>disc_brake_mounts.compare_post_mount_to_shimano</code>).</li>
+<li>UDH use needs a (free) SRAM licence. Verify the right insert against the hangerless clearance
+  model 90-7518-190-070 Rev H before making parts. Dropouts are safety-critical.</li>
+</ul>
+<h2>Materials</h2>
+<p>Intended for 7075-T6 or 6061-T6 aluminium, or stainless steel, machined. Contact faces around the
+axle must be flat and left unpainted.</p></div><p class="meta" style="margin-top:3em">Generated 2026-12-04 00:51 UTC · units: mm</p></main></body></html>
