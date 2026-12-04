@@ -56,7 +56,6 @@ def cmd_sweep(a):
 
     import yaml
 
-    from .report import write_report
     from .run import run_config
 
     out = Path(a.out)
@@ -74,7 +73,7 @@ def cmd_sweep(a):
 
         rc({"variant": "unicrown", "blades.wall": 1.4, "unicrown.bend_radius": 110}, out, scale=a.scale,
            material="steel", plots=False)
-    write_report(out)
+    cmd_report(a)
 
 
 def cmd_report(a):

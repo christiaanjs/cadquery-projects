@@ -88,10 +88,10 @@ def summarize(r: dict, mats):
     hs = [x for x in haz if x["peak_vm_hs"] is not None]
     hhs = max(hs, key=lambda x: x["peak_vm_hs"]) if hs else None
     return dict(haz_vm_hs=hhs["peak_vm_hs"] if hhs else None,
-                haz_util_hs=max((x["util_hs"] for x in hs), default=None),
+                haz_util_hs=max((x["util_hs"] for x in hs if x["util_hs"] is not None), default=None),
                 body_vm=body["peak_vm"], body_util=body["utilisation"],
                 haz_vm=hmax["peak_vm"] if hmax else None, haz_region=hmax["region"] if hmax else "",
-                haz_util=max((x["utilisation"] for x in haz), default=None),
+                haz_util=max((x["utilisation"] for x in haz if x["utilisation"] is not None), default=None),
                 bend_vm=bend["peak_vm"] if bend else None, bend_util=bend["utilisation"] if bend else None)
 
 
