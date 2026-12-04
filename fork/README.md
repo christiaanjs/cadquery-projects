@@ -140,7 +140,7 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
 ## Manufacturer-drawing preset
 
 `fork/presets/drawing.yaml` holds the parameters read off the manufacturer drawing "Ti Gravel Fork D28.6-405-50 D(FM)
-(M12 axle)": steerer 28.6 x 1.55 (straight), blades 31.8 x 1.55, axle-to-crown 405, offset 50, hub 100, 700x55C tyre
+(M12 axle)": steerer 28.6 x 1.55 (straight), blades 31.8 x 1.55, axle-to-crown 410, offset 55 (drawing says 405 / 50; set to the project default on request), hub 100, 700x55C tyre
 (722 OD, 71.4 clearance circle), unicrown R100 into a Ø50 x 46 head with a Ø30 x 10 race-seat spigot, forged dropouts
 (Ø38 top, Ø34.9 boss, Ø12.1 axle), 300 mm of steerer above the seat plane. Interpretations to confirm: R100 is taken as
 the blade **centre-line** radius; the blade spacing (136.2 centre to centre) is scaled off the picture; the Ø50 head is

@@ -91,7 +91,7 @@ def test_drawing_preset_dimensions():
     P = load_params({"variant": "unicrown"}, preset="drawing")
     assert P.preset == "drawing"
     cad = build_fork(P)
-    assert cad.L.A[2] == pytest.approx(-405) and cad.L.A[0] == pytest.approx(50)
+    assert cad.L.A[2] == pytest.approx(-410) and cad.L.A[0] == pytest.approx(55)
     assert cad.L.y_b == pytest.approx(136.2 / 2)
     assert cad.L.z_st - cad.L.z_sb == pytest.approx(346)
     assert cad.L.z_st == pytest.approx(300)   # drawing: 300 above the seat plane

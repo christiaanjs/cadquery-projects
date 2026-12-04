@@ -215,6 +215,18 @@ def edge_welds(body, a, b, n=40, tol=0.02):
     return np.vstack(pts) if pts else np.zeros((0, 3))
 
 
+def section_welds(a, b, n=40):
+    """Intersection curves of the boundary surfaces of solids a and b (BRepAlgoAPI_Section), sampled."""
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Section
+
+    sec = BRepAlgoAPI_Section(a.wrapped, b.wrapped)
+    sec.Build()
+    pts = []
+    for e in cq.Shape.cast(sec.Shape()).Edges():
+        pts.append(np.array([[q.x, q.y, q.z] for q in (e.positionAt(u) for u in np.linspace(0, 1, n))]))
+    return np.vstack(pts) if pts else np.zeros((0, 3))
+
+
 def circle_pts(centre, normal, r, n=72):
     normal = np.asarray(normal, float) / np.linalg.norm(normal)
     e1 = np.cross(normal, [1, 0, 0]) if abs(normal[0]) < 0.9 else np.cross(normal, [0, 1, 0])
@@ -284,7 +296,7 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
 
     body = fuse(*solids).cut(steer_bore)
     for name, a, b in pending:
-        welds[name] = edge_welds(body, a, b)
+        welds[name] = section_welds(a, b) if name.endswith("_head") else edge_welds(body, a, b)
     # drop weld points buried inside the steerer / ring (not exposed)
     if L.variant == "unicrown" and P.unicrown.head_wall > 0:  # outside saddles only (not the cavity-side seams)
         for s_ in ("L", "R"):

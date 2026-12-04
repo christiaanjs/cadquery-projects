@@ -11,8 +11,8 @@ blades:
   wall: 1.55               # drawing: 31.8 x 1.55
   centre_spacing: 136.2    # SCALED off the front view (104.5 between inner faces + 31.8); not dimensioned
 geometry:
-  axle_to_crown: 405       # drawing
-  offset: 50               # drawing
+  axle_to_crown: 410       # drawing
+  offset: 55               # drawing
   hub_width: 100           # drawing
   axle_diameter: 12.1      # drawing: right dropout 12.1 (left is M12x1.5, modelled as 12.1 too)
   tyre_width: 55           # drawing: 700x55C (section circle 55)

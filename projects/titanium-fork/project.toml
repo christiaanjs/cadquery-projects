@@ -56,5 +56,5 @@ params = { variant = "unicrown", blade_wall = 1.4, bend_radius = 130.0 }
 [[variants]]
 slug = "drawing"
 title = "Matches the manufacturer drawing (405-50, R100 unicrown)"
-description = "Parameters from the manufacturer drawing: steerer 28.6 x 1.55, blades 31.8 x 1.55, axle-to-crown 405, offset 50, hub 100, tyre 700x55C (722 OD), unicrown R100 into a 50 mm head, forged funnel dropouts (38 top, 34.9 boss, 12.1 axle). Preset: fork/presets/drawing.yaml."
+description = "Parameters from the manufacturer drawing: steerer 28.6 x 1.55, blades 31.8 x 1.55, axle-to-crown 410, offset 55 (updated to match the default), hub 100, tyre 700x55C (722 OD), unicrown R100 into a 50 mm head, forged funnel dropouts (38 top, 34.9 boss, 12.1 axle). Preset: fork/presets/drawing.yaml."
 params = { variant = "unicrown", blade_wall = 1.55, bend_radius = 100.0, preset = "drawing" }
