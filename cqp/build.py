@@ -68,6 +68,8 @@ def model_summary(model: Model, project: Project) -> dict:
     comp = model.compound()
     bb = exact_bbox(comp)
     solids = comp.Solids()
+    parts = drawings.part_rows(model, project.scale_to_mm, project.units)
+    masses = [p["qty"] * p["mass_g"] for p in parts if "mass_g" in p]
     return {
         "name": model.name,
         "params": model.params,
@@ -79,7 +81,9 @@ def model_summary(model: Model, project: Project) -> dict:
         ) + f" {project.units}",
         "solids": len(solids),
         "volume_cm3": round(sum(s.Volume() for s in solids) / 1000.0, 3),
-        "parts": drawings.part_rows(model, project.scale_to_mm, project.units),
+        "parts": parts,
+        "mass_g": round(sum(masses), 1) if masses else None,
+        "stats": model.stats,
         "log": model.log.strip(),
     }
 
@@ -166,11 +170,13 @@ def render_model_drawings(
     entries = []
     opts = project.model_options(model.name)
     views = opts.get("views", project.views)
+    custom = {**project.custom_views, **model.views}  # model-registered views win
     for view in views:
-        svg = render_svg(comp, view, title=title, **units)
+        svg = render_svg(comp, view, views=custom, title=title, **units)
         name = f"{model.name}-{view}.svg"
         (out / name).write_text(svg, encoding="utf-8")
-        entries.append({"view": view, "label": view.title(), "file": name})
+        entries.append({"view": view, "label": (custom[view].label if view in custom else None)
+                        or view.title(), "file": name})
     if opts.get("exploded", True):
         svg = drawings.exploded_svg(model, title=title, **units, factor=opts.get("explode", 1.6))
         if svg:
@@ -205,7 +211,7 @@ def write_preview_png(
     m = models[0]
     title = project.title + (f" — {project.variant(variant).title}" if variant else "")
     svg = render_svg(
-        m.compound(), view, title=title,
+        m.compound(), view, views={**project.custom_views, **m.views}, title=title,
         unit_mm=project.scale_to_mm, unit=project.units,
     )
     path = project.path / ("preview.png" if view == "iso" else f"preview-{view}.png")
@@ -222,6 +228,10 @@ def info_text(project: Project, result: BuildResult) -> str:
                 f"{indent}{m['name']}: {m['bbox_label']} (X×Y×Z), {m['solids']} solid(s), "
                 f"{m['volume_cm3']} cm³, {len(m['parts'])} part group(s)"
             )
+            if m.get("mass_g") is not None:
+                lines.append(f"{indent}  mass: {m['mass_g']:g} g")
+            for st in m.get("stats", []):
+                lines.append(f"{indent}  {st['label']}: {st['value']} {st['unit']}".rstrip())
             if m["log"]:
                 lines.extend(f"{indent}  | " + ln for ln in m["log"].splitlines())
 
