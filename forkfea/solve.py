@@ -98,13 +98,20 @@ def write_inp(mesh: Mesh, cad, mats, loads, case: str, path, material="ti") -> d
         else:
             Fb = cs.tyre_braking_force_N
             Fc = Fb * P.wheel.torque_arm / cs.pad_effective_radius
-            for name in ("dropout_left", "dropout_right"):
-                f.write(f"{ref_id[name][0]}, 1, {-Fb / 2:.6f}\n")
-            fc = Fc * tb["tangent"]
+            fc = Fc * tb["tangent"]  # force of the rotor on the caliper mount, i.e. on the fork
+            # Equilibrium of the wheel: the fork's axle receives the arm / ground force (Fb rearward) AND the opposite
+            # of the caliper force (the caliper pushes the rotor with -fc, the axle carries it). Without that second
+            # term the fork would carry a net force of Fc (~5 kN) that only the headset could react.
+            # The rotor sits on the disc (left) side, so the left dropout carries the whole -fc; the rearward Fb is shared.
+            fa = np.array([-Fb, 0.0, 0.0]) - fc
+            for name, share in (("dropout_left", np.array([-Fb / 2, 0.0, 0.0]) - fc), ("dropout_right", np.array([-Fb / 2, 0.0, 0.0]))):
+                for d in range(3):
+                    if abs(share[d]) > 1e-9:
+                        f.write(f"{ref_id[name][0]}, {d + 1}, {share[d]:.6f}\n")
             for d in range(3):
                 if abs(fc[d]) > 1e-9:
                     f.write(f"{ref_id['disc_mount'][0]}, {d + 1}, {fc[d]:.6f}\n")
-            applied.update(axle_force=np.array([-Fb, 0, 0]), caliper_force=fc, F_cal=Fc)
+            applied.update(axle_force=fa, caliper_force=fc, F_cal=Fc)
         ids = [ref_id["dropout_left"][0], ref_id["dropout_right"][0]]
         f.write("*NODE PRINT, NSET=NREF, TOTALS=NO\nU\n*EL PRINT, ELSET=EALL\nS\n*END STEP\n")
         f.write("*NSET, NSET=NREF\n" + ", ".join(map(str, ids)) + "\n")

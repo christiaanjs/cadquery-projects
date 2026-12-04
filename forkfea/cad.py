@@ -78,8 +78,10 @@ def _dropout_body(L: Layout, A, d0):
     dp = L.P.dropout
     if dp.style == "plug":
         return cyl(A - dp.below_axle * d0, d0, L.R_bo, L.s_plug + dp.below_axle)
+    if dp.style == "hooded":
+        return _hooded_dropout(L, A, d0)
     if dp.style != "forged":
-        raise ValueError(f"dropout.style must be 'forged' or 'plug', not {dp.style!r}")
+        raise ValueError(f"dropout.style must be 'forged', 'hooded' or 'plug', not {dp.style!r}")
     # forged: funnel flaring to the weld land (top_diameter) where the blade butts on (weld line = blade-OD
     # circle on the flat top face), over a round boss of boss_diameter whose axis is the axle (side view: a circle
     # round the axle). The boss is a cylinder, not a sphere: sphere poles/seams upset the mesher.
@@ -92,6 +94,47 @@ def _dropout_body(L: Layout, A, d0):
     y_out = abs(A[1]) + r_boss
     boss = cyl([A[0], sign * y_in, A[2]], sign * Y, r_boss, y_out - y_in)
     return fuse(cone, boss)
+
+
+def _hood_geom(L: Layout):
+    """Sleeve rim plane of the hooded dropout: (normal m, tan of cut angle, rim-centre distance along d0)."""
+    dp = L.P.dropout
+    th = np.radians(dp.hood_cut_angle)
+    d0 = L.d0
+    f = np.array([np.cos(L.alpha), 0.0, np.sin(L.alpha)])  # forward, perpendicular to d0, in the XZ plane
+    m = np.cos(th) * d0 + np.sin(th) * f
+    return m, f, L.s_plug + dp.hood_length
+
+
+def _hooded_dropout(L: Layout, A, d0):
+    """Hooded dropout (like the machined titanium 'hooded' disc dropouts): a thin axle flange (Ø hood_od, thickness
+    flange_thickness, inner face at the hub width) plus a thin sleeve (outer Ø hood_od) that wraps the blade end, cut
+    obliquely so it is a hood that is tallest at the rear. The blade tube starts at s_plug and is bonded inside the
+    sleeve; the weld is the rim of the sleeve on the blade OD. Axle bore and flat inner face are cut by the caller."""
+    dp = L.P.dropout
+    r_h = dp.hood_od / 2
+    sign = 1 if A[1] > 0 else -1
+    y_in = L.P.geometry.hub_width / 2 - 1.0
+    plate = cyl([A[0], sign * y_in, A[2]], sign * Y, r_h, dp.flange_thickness + 1.0)
+    m, f, s_rim = _hood_geom(L)
+    th = np.radians(dp.hood_cut_angle)
+    h_max = s_rim + r_h * np.tan(th) + 1.0 - L.s_plug
+    sleeve = cyl(A + L.s_plug * d0, d0, r_h, h_max).cut(cyl(A + (L.s_plug - 1) * d0, d0, L.R_bo - 0.5, h_max + 2))
+    P0 = A + s_rim * d0
+    wp = cq.Workplane(cq.Plane(origin=tuple(P0), xDir=tuple(f), normal=tuple(m))).rect(300, 300).extrude(200)
+    return fuse(plate, sleeve.cut(wp.val()))
+
+
+def hood_rim_pts(L: Layout, A, d0, n=72):
+    """Weld line: where the oblique sleeve rim meets the blade OD (ellipse)."""
+    m, f, s_rim = _hood_geom(L)
+    e1 = np.cross(d0, [0, 1, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(d0, e1)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    off = L.R_bo * (np.outer(np.cos(t), e1) + np.outer(np.sin(t), e2))
+    s = s_rim - (off @ m) / (d0 @ m)
+    return A + off + np.outer(s, d0)
 
 
 def _blade(L: Layout, sign: int):
@@ -269,7 +312,8 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
         parts[f"blade_{s}"] = blades[s]
         parts[f"dropout_{s}"] = plugs[s]
         A, d0, _ = L.side(sign)
-        welds[f"blade_{s}_dropout"] = circle_pts(A + L.s_plug * d0, d0, L.R_bo)
+        welds[f"blade_{s}_dropout"] = (hood_rim_pts(L, A, d0) if P.dropout.style == "hooded"
+                                       else circle_pts(A + L.s_plug * d0, d0, L.R_bo))
 
     tab, tb = _tab(L)
     parts["tab"] = tab

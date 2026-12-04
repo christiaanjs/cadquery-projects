@@ -364,10 +364,12 @@ def apply_case(fb: ForkBeam, loads, case: str, P=None):
         Rw = L.P.wheel.torque_arm
         Fc = Fb * Rw / cs.pad_effective_radius
         tb = fb.info["tab"]
-        for n in (nL, nR):
-            fr.load(n, [-Fb / 2, 0, 0, 0, 0, 0])
-        fr.load(fb.tab_node, list(Fc * tb["tangent"]) + [0, 0, 0])
-        return {"axle_force": np.array([-Fb, 0, 0]), "caliper_force": Fc * tb["tangent"], "F_cal": Fc}
+        fc = Fc * tb["tangent"]
+        fa = np.array([-Fb, 0.0, 0.0]) - fc  # wheel equilibrium: the axle also carries the opposite of the caliper force
+        fr.load(nL, list(np.array([-Fb / 2, 0.0, 0.0]) - fc) + [0, 0, 0])  # the rotor is on the left: it carries -fc
+        fr.load(nR, [-Fb / 2, 0, 0, 0, 0, 0])
+        fr.load(fb.tab_node, list(fc) + [0, 0, 0])
+        return {"axle_force": fa, "caliper_force": fc, "F_cal": Fc}
     raise KeyError(case)
 
 

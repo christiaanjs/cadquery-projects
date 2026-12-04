@@ -52,7 +52,7 @@ def test_fork_equilibrium_and_symmetry():
         fr = r["fork"].frame
         fx = sum(v for (n, d), v in fr.loads.items() if d == 0)
         react_x = fr.react[0::6].sum()
-        assert react_x == pytest.approx(-fx, rel=1e-6)
+        assert react_x == pytest.approx(-fx, rel=1e-4)  # rigid links make the stiffness matrix ill-conditioned
         uL, uR = fr.disp(r["fork"].axle["L"]), fr.disp(r["fork"].axle["R"])
         assert uL[0] == pytest.approx(uR[0], rel=1e-6)  # symmetric loading
         assert abs(uL[1] + uR[1]) < 1e-6
@@ -77,3 +77,15 @@ def test_fork_blade_cantilever_lower_bound():
     L = P.geometry.axle_to_crown
     blade_only = 500.0 * L**3 / (3 * M.ti_cwsr.E * sec.Iy)
     assert r["axle_defl_mag"] > blade_only
+
+
+def test_disc_brake_loads_are_in_equilibrium():
+    """The wheel is in equilibrium, so the fork's net applied force is just the ground/arm force (1000 N rearward):
+    the axle carries Fb plus the opposite of the caliper force, the tab carries the caliper force."""
+    import numpy as np
+
+    P, M, Ld = load_params({"variant": "unicrown"}), load_materials(), load_loads()
+    r = run_case(P, M.ti_cwsr, Ld, "disc_brake")
+    net = r["applied"]["axle_force"] + r["applied"]["caliper_force"]
+    assert np.allclose(net, [-Ld.cases.disc_brake.tyre_braking_force_N, 0, 0], atol=1e-6)
+    assert r["applied"]["F_cal"] > 4000  # 1000 N x 368 mm / 72 mm

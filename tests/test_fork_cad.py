@@ -95,13 +95,26 @@ def test_drawing_preset_dimensions():
     assert cad.L.y_b == pytest.approx(136.2 / 2)
     assert cad.L.z_st - cad.L.z_sb == pytest.approx(346)
     assert cad.L.z_st == pytest.approx(300)   # drawing: 300 above the seat plane
-    # forged dropouts: round boss round the axle, funnel flaring to the weld land at the top
+    # hooded dropouts: 35 mm OD flange round the axle, a pair weighing about 56 g
     dl = cad.parts["dropout_L"].BoundingBox()
-    assert dl.zmin == pytest.approx(cad.L.A[2] - 34.9 / 2 * cad.L.d0[2], abs=1.0)
+    assert dl.zmin == pytest.approx(cad.L.A[2] - 35 / 2 * cad.L.d0[2], abs=1.0)
+    pair_g = 2 * cad.parts["dropout_L"].Volume() * 1e-9 * 4480 * 1e3
+    assert 52 < pair_g < 60
     assert len(cad.body.Solids()) == 1
 
 
 def test_dropout_styles_both_build():
-    for style in ("forged", "plug"):
+    for style in ("hooded", "forged", "plug"):
         cad = build_fork(load_params({"variant": "unicrown", "dropout.style": style}))
         assert len(cad.body.Solids()) == 1 and "blade_L_dropout" in cad.welds
+
+
+def test_hooded_dropout_weld_is_on_the_blade_surface():
+    cad = build_fork(load_params({"variant": "unicrown"}))
+    A, d0, _ = cad.L.side(+1)
+    w = cad.welds["blade_L_dropout"]
+    rel = w - A
+    perp = rel - np.outer(rel @ d0, d0)
+    assert np.allclose(np.linalg.norm(perp, axis=1), cad.L.R_bo, atol=1e-6)
+    s_along = rel @ d0
+    assert s_along.max() - s_along.min() > 10  # oblique rim: tall at the rear, short at the front

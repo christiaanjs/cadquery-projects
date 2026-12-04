@@ -18,9 +18,9 @@ geometry:
   tyre_width: 55           # drawing: 700x55C (section circle 55)
   tyre_clearance: 8.2      # drawing: 71.4 clearance circle round the 55 section
 dropout:
-  style: forged
-  top_diameter: 38         # drawing
-  boss_diameter: 34.9      # drawing
+  style: hooded            # user request: hooded dropouts, 35 mm OD / 35 mm flange (the drawing's forged 38 / 34.9 dropout was ~137 g each)
+  hood_od: 35
+  flange_thickness: 4.2    # tuned so the pair weighs ~56 g with this blade spacing (136.2)
 unicrown:
   bend_radius: 100         # INTERPRETED: drawing R100 taken as the blade centreline radius
   head_od: 50              # drawing
@@ -33,6 +33,3 @@ disc:
   rotor_diameter: 160      # drawing
 wheel:
   tyre_outer_diameter: 722 # drawing
-
-mesh:
-  size_head: 1.5           # 1.4 makes the gmsh high-order optimiser abort (ScaledJac) on this geometry

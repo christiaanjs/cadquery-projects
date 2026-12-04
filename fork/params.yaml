@@ -31,9 +31,14 @@ geometry:
   tyre_clearance: 6        # ASSUMPTION: radial clearance tyre -> blade inner surface
 
 dropout:
-  style: forged            # forged: funnel flaring to a weld land at the blade end + round boss round the axle (as in the
-                           # manufacturer drawing); plug: plain round plug of the blade OD (earlier simplification)
-  plug_length: 20          # ASSUMPTION: dropout top (weld plane) above the axle line, along the blade
+  style: hooded            # hooded: thin axle flange + thin sleeve (hood) wrapping the blade end, as in machined Ti hooded dropouts
+                           # forged: funnel flaring to a weld land + round boss round the axle (earlier, heavy: ~137 g each)
+                           # plug: plain round plug of the blade OD (earliest simplification)
+  plug_length: 8           # ASSUMPTION: blade start (hooded: sleeve bottom; forged/plug: dropout top) above the axle line, along the blade
+  hood_od: 35              # hooded: sleeve outer diameter = flange diameter (35 mm OD / 35 mm flange width)
+  flange_thickness: 5.4    # ASSUMPTION: hooded: axle flange thickness (tuned so a pair weighs ~56 g, the quoted weight)
+  hood_length: 14          # ASSUMPTION: hooded: sleeve height along the blade at its mid rim
+  hood_cut_angle: 25       # ASSUMPTION: hooded: oblique cut of the sleeve rim (deg); rear of the hood is the tallest
   below_axle: 12           # plug style only: plug extends this far below the axle line
   top_diameter: 38         # forged: funnel diameter at the weld plane (drawing: 38)
   boss_diameter: 34.9      # forged: round boss around the axle (drawing: 34.9)

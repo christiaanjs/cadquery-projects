@@ -132,20 +132,51 @@ def _classify_surfaces(cad: ForkCAD, nodes, tris):
     return out
 
 
+def _mesh_child(cad, out_dir, scale, verbose, q):
+    try:
+        q.put(("ok", _mesh_fork(cad, out_dir, scale, verbose)))
+    except Exception as exc:  # reported to the parent, which decides whether to retry
+        q.put(("err", f"{type(exc).__name__}: {exc}"))
+
+
 def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
-    """Mesh the fork; if gmsh rejects the surface mesh ("overlapping facets", a sliver-face geometry) retry with
-    the MeshAdapt (1) and Delaunay (2) surface algorithms. The algorithm used is recorded in the mesh stats."""
+    """Mesh the fork in a child process (gmsh's high-order optimiser can abort the whole process on sliver
+    geometry). If the child dies, or gmsh rejects the surface mesh ("overlapping facets"), retry with the MeshAdapt (1)
+    / Delaunay (2) surface algorithms and with a slightly different head element size (or global scale for the crowned
+    fork). What was used is recorded in the mesh stats (algorithm_2d, size_head, attempts)."""
+    import multiprocessing as mp_
+
     mp = cad.P.mesh
-    first = getattr(mp, "algorithm_2d", 6)
-    for alg in dict.fromkeys([first, 1, 2]):
-        mp.algorithm_2d = alg
-        try:
-            return _mesh_fork(cad, out_dir, scale, verbose)
-        except Exception as exc:
-            if "overlapping facets" not in str(exc) or alg == 2:
-                raise
-        finally:
-            mp.algorithm_2d = first
+    first, size0 = getattr(mp, "algorithm_2d", 6), getattr(mp, "size_head", None)
+    ctx = mp_.get_context("fork")
+    tries = [(first, 0.0)] + [(first, d) for d in (0.1, -0.1, 0.2, -0.2, 0.3)] + [(1, 0.0), (2, 0.0)]
+    last = "no attempt"
+    try:
+        for n, (alg, d) in enumerate(tries, 1):
+            mp.algorithm_2d = alg
+            sc = scale
+            if d:
+                if size0:
+                    mp.size_head = size0 + d
+                else:
+                    sc = scale * (1 + d / 4)
+            q = ctx.Queue()
+            proc = ctx.Process(target=_mesh_child, args=(cad, out_dir, sc, verbose, q))
+            proc.start()
+            try:
+                kind, val = q.get(timeout=1800)
+            except Exception:
+                kind, val = "err", f"mesher died (exit code {proc.exitcode})"
+            proc.join()
+            if kind == "ok":
+                val.stats.update(attempts=n, size_head=getattr(mp, "size_head", None))
+                return val
+            last = val
+            if kind == "err" and "overlapping facets" not in val and "mesher died" not in val:
+                raise RuntimeError(val)
+    finally:
+        mp.algorithm_2d, mp.size_head = first, size0
+    raise RuntimeError(f"gmsh could not mesh this geometry: {last}")
 
 
 def _mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
