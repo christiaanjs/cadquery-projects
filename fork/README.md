@@ -115,3 +115,15 @@ dropout, tab and race-seat shapes are my own simplified designs (every such dime
 `race_seat.*`, `unicrown.solid_end_margin`, `disc.*` tab geometry, `wheel.rolling_radius`, pad friction radius,
 `post.*`, mesh sizes. The baseline values you specified (steerer, blades, 405 / 55 / 100 mm, 110 mm bend radius,
 HAZ 10 mm, 12 % thinning, materials) are unchanged.
+
+## Known issues / open items
+
+- **One unexplained bad solve.** During the sweep, one 4130-steel `disc_brake` solve returned absurd
+  stresses (body peak about 143,000 MPa) with normal displacements. Two re-runs of the same case gave
+  1,378 MPa (body) and 2,166 MPa (HAZ), consistent with the titanium runs, and the committed steel
+  result is the clean re-run. The cause was not found. Cross-check any single result against its
+  siblings (static_bending and braking must be identical; titanium and steel stresses nearly equal for
+  the same geometry) before trusting it.
+- **Tyre clearance.** With a 55 mm tyre (see `projects/titanium-fork/README.md`), the unicrown R110 and
+  R130 bends overlap the tyre section; crowned clears by 9.6 mm and unicrown R90 by 0.4 mm. The
+  baseline dimensions were not changed.
