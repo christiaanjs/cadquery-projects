@@ -90,6 +90,8 @@ def make_layout(P) -> Layout:
     R_bi = R_bo - b.wall
     y_tyre = g.tyre_width / 2 + g.tyre_clearance + R_bo
     y_b = max(y_tyre, g.hub_width / 2 + 3.0)
+    if b.centre_spacing:
+        y_b = b.centre_spacing / 2
     a2c = g.axle_to_crown
     z_ax = -a2c
     s_plug = P.dropout.plug_length
@@ -107,7 +109,8 @@ def make_layout(P) -> Layout:
                    alpha, s_plug, s_end, h_c=h_c)
     else:
         R = P.unicrown.bend_radius
-        y_end = P.unicrown.plate_thickness / 2  # blades are mitred on the faces of the web plate
+        u = P.unicrown
+        y_end = u.head_od / 2 - u.head_inset  # blade centreline ends this far from the axis, buried in the head
         cb = 1 - (y_b - y_end) / R
         if not -1 < cb < 1:
             raise ValueError("bend radius too small for the blade spacing")
@@ -121,7 +124,10 @@ def make_layout(P) -> Layout:
         y_clear = r_so + R_bo + P.unicrown.solid_end_margin
         cbb = 1 - (y_b - y_clear) / R  # bore stops where the blade clears the steerer
         theta_bore = beta if cbb <= np.cos(beta) else np.arccos(min(1.0, cbb))
-        z_sb = z_apex - R_bo / np.sin(beta)
+        z_sb = -u.head_height  # steerer bottom = head bottom
+        if -z_sb < 2 * R_bo / np.sin(beta) + 1.0:
+            raise ValueError(f"unicrown head_height {u.head_height} too short for the blade ends "
+                             f"({2 * R_bo / np.sin(beta) + 1.0:.1f} needed at this bend radius)")
         L = Layout(P, "unicrown", r_so, R_bo, R_bi, y_b, z_sb, z_sb + st.cut_length, 0, 0, A, d0,
                    alpha, s_plug, s_end, R_bend=R, beta=beta, theta_bore=theta_bore,
                    z_apex=z_apex, delta=P.thinning.factor * b.wall, y_end=y_end)

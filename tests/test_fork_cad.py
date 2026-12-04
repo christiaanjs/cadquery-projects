@@ -40,7 +40,7 @@ def test_weld_lines_present(cad):
     if cad.L.variant == "crowned":
         assert {"steerer_crown", "blade_L_crown", "blade_R_crown"} <= names
     else:
-        assert {"ring_steerer", "blade_L_steerer", "blade_R_steerer", "blade_L_plate"} <= names
+        assert {"ring_steerer", "blade_L_head", "blade_R_head"} <= names
 
 
 def test_wall_changes_volume():
@@ -82,6 +82,26 @@ def test_tyre_section_is_outside_fea_body_and_placed_over_crown():
     bb = tyre.BoundingBox()
     # arc is centred on the wheel's x, top of tyre = axle height + bead seat radius + tyre width
     assert (bb.xmin + bb.xmax) / 2 == pytest.approx(P.geometry.offset, abs=1.0)
-    top = -P.geometry.axle_to_crown + P.wheel.bead_seat_diameter / 2 + P.geometry.tyre_width
+    top = -P.geometry.axle_to_crown + P.wheel.tyre_outer_diameter / 2
     assert bb.zmax == pytest.approx(top, abs=0.5)
     assert bb.ymax - bb.ymin == pytest.approx(P.geometry.tyre_width, abs=0.1)
+
+
+def test_drawing_preset_dimensions():
+    P = load_params({"variant": "unicrown"}, preset="drawing")
+    assert P.preset == "drawing"
+    cad = build_fork(P)
+    assert cad.L.A[2] == pytest.approx(-405) and cad.L.A[0] == pytest.approx(50)
+    assert cad.L.y_b == pytest.approx(136.2 / 2)
+    assert cad.L.z_st - cad.L.z_sb == pytest.approx(346)
+    assert cad.L.z_st == pytest.approx(300)   # drawing: 300 above the seat plane
+    # forged dropouts: round boss round the axle, funnel flaring to the weld land at the top
+    dl = cad.parts["dropout_L"].BoundingBox()
+    assert dl.zmin == pytest.approx(cad.L.A[2] - 34.9 / 2 * cad.L.d0[2], abs=1.0)
+    assert len(cad.body.Solids()) == 1
+
+
+def test_dropout_styles_both_build():
+    for style in ("forged", "plug"):
+        cad = build_fork(load_params({"variant": "unicrown", "dropout.style": style}))
+        assert len(cad.body.Solids()) == 1 and "blade_L_dropout" in cad.welds

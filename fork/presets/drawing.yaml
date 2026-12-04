@@ -1,0 +1,34 @@
+# Parameters read off the manufacturer drawing "Ti Gravel Fork D28.6-405-50 D(FM) (M12 axle)".
+# Apply with --preset drawing (CLI) or preset="drawing" (cqp model). Values the drawing dimensions are
+# marked "drawing"; values scaled off the picture or interpreted are marked SCALED / INTERPRETED.
+steerer:
+  od: 28.6                 # drawing
+  wall_lower: 1.55         # drawing: 28.6 x 1.55, straight (no taper)
+  wall_upper: 1.55
+  cut_length: 346          # drawing: 300 above the seat plane + 46 inside the head
+blades:
+  od: 31.8                 # drawing
+  wall: 1.55               # drawing: 31.8 x 1.55
+  centre_spacing: 136.2    # SCALED off the front view (104.5 between inner faces + 31.8); not dimensioned
+geometry:
+  axle_to_crown: 405       # drawing
+  offset: 50               # drawing
+  hub_width: 100           # drawing
+  axle_diameter: 12.1      # drawing: right dropout 12.1 (left is M12x1.5, modelled as 12.1 too)
+  tyre_width: 55           # drawing: 700x55C (section circle 55)
+  tyre_clearance: 8.2      # drawing: 71.4 clearance circle round the 55 section
+dropout:
+  style: forged
+  top_diameter: 38         # drawing
+  boss_diameter: 34.9      # drawing
+unicrown:
+  bend_radius: 100         # INTERPRETED: drawing R100 taken as the blade centreline radius
+  head_od: 50              # drawing
+  head_height: 46          # drawing
+race_seat:
+  od: 30                   # drawing
+  height: 10               # drawing
+disc:
+  rotor_diameter: 160      # drawing
+wheel:
+  tyre_outer_diameter: 722 # drawing

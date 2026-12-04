@@ -14,6 +14,8 @@ def _overrides(a) -> dict:
         o["blades.wall"] = a.blade_wall
     if getattr(a, "bend_radius", None) is not None:
         o["unicrown.bend_radius"] = a.bend_radius
+    if getattr(a, "preset", None):
+        o["preset"] = a.preset
     for kv in getattr(a, "set", None) or []:
         k, v = kv.split("=", 1)
         o[k] = v
@@ -24,6 +26,7 @@ def _common(p):
     p.add_argument("--variant", choices=["crowned", "unicrown"])
     p.add_argument("--blade-wall", type=float)
     p.add_argument("--bend-radius", type=float)
+    p.add_argument("--preset", help="parameter preset from fork/presets/, e.g. drawing")
     p.add_argument("--set", action="append", metavar="KEY=VAL", help="override any params.yaml key, e.g. haz.width=8")
 
 

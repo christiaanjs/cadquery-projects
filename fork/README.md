@@ -39,8 +39,8 @@ python -m forkfea report                                  # rebuild summary.csv 
 pytest -q tests/test_fork_*.py
 ```
 
-Any parameter can be overridden: `--set haz.width=8 --set unicrown.plate_thickness=6`. `--bend-radius` and
-`--blade-wall` are shortcuts. Outputs: `fork/results/` (`summary.csv`, `regions.csv`, `report.md`, `figures/`,
+Any parameter can be overridden: `--set haz.width=8 --set unicrown.head_od=46`. `--bend-radius` and
+`--blade-wall` are shortcuts. `--preset drawing` applies `fork/presets/drawing.yaml` (the manufacturer drawing's dimensions, see below); the run tag then ends in `_drawing`. Outputs: `fork/results/` (`summary.csv`, `regions.csv`, `report.md`, `figures/`,
 `runs/*.json`, `convergence.md`); meshes, `.inp`, `.dat` and STEP files are in `fork/results/work/` and `fork/build/`
 (git-ignored).
 
@@ -64,15 +64,18 @@ Any parameter can be overridden: `--set haz.width=8 --set unicrown.plate_thickne
   (left blade carries the disc tab). The fork is built in this steerer frame, so the head angle is irrelevant.
 * `axle_to_crown` is the distance from the axle centre to the seat plane **along the steerer axis**; `offset` is the
   perpendicular distance of the axle from that axis. Blades are straight and raked (unicrown: with a circular bend).
-* Blade centre-line spacing is `max(tyre needs, hub needs)`: tyre half-width + clearance + blade radius, or hub half-width + 3 mm.
+* Blade centre-line spacing is `blades.centre_spacing` if set, else `max(tyre needs, hub needs)`: tyre half-width + clearance + blade radius, or hub half-width + 3 mm.
 * `crowned`: machined crown = steerer boss + two blade bosses + a solid bridge, sockets run the full crown height,
   integral crown-race seat boss on top. `unicrown`: blades bend inward (centre-line radius `bend_radius`, angle derived
-  from the radius so the centre-line reaches the mid-plane) and are **mitred against a web plate** of `plate_thickness`
-  sandwiched between them; the steerer passes through; a race-seat ring is welded on top. The blade bore stops where the
-  tube clears the steerer, so the mitred apex is solid (this makes the unicrown heavier than a hollow apex would be).
+  from the radius so the centre-line reaches `head_od/2 - head_inset` from the axis) and are **welded into a solid
+  central head** (`head_od` x `head_height`, steerer through it) that carries the Ø30 race-seat spigot on top (as in the
+  manufacturer drawing). The blade bore stops where the tube clears the steerer, so the blade end is solid. A solid
+  head is an assumption: it adds roughly 0.35 kg over a thin-walled head and makes the unicrown heavier than it would be.
 * Wall thinning: the bore of each unicrown bend is offset toward the outside of the bend by `factor * wall`, so the outer
   wall is `(1 - factor) * wall`.
-* Dropouts: solid plug with a flat inner face at the hub width and an axle bore.
+* Dropouts (`dropout.style`): `forged` (default) = funnel flaring to Ø`top_diameter` at the weld plane (the blade butts on
+  it; the weld line is the blade-OD circle) over a round Ø`boss_diameter` boss round the axle, flat inner face at the
+  hub width, axle bore; `plug` = the earlier plain round plug of the blade OD.
 * Disc: simplified flat-mount tab on the left blade at `caliper_angle` / `mount_radius` from the axle.
 * HAZ: every element whose centroid lies within `haz.width` of a weld line gets the annealed material and belongs to
   the HAZ band of the nearest weld (`haz_<weld>`). Weld lines are analytic rings (tube/plug, tube/crown, steerer/crown)
@@ -132,3 +135,14 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
 - **Tyre clearance.** With a 55 mm tyre (see `projects/titanium-fork/README.md`), the unicrown R110 and
   R130 bends overlap the tyre section; crowned clears by 9.6 mm and unicrown R90 by 0.4 mm. The
   baseline dimensions were not changed.
+
+## Manufacturer-drawing preset
+
+`fork/presets/drawing.yaml` holds the parameters read off the manufacturer drawing "Ti Gravel Fork D28.6-405-50 D(FM)
+(M12 axle)": steerer 28.6 x 1.55 (straight), blades 31.8 x 1.55, axle-to-crown 405, offset 50, hub 100, 700x55C tyre
+(722 OD, 71.4 clearance circle), unicrown R100 into a Ø50 x 46 head with a Ø30 x 10 race-seat spigot, forged dropouts
+(Ø38 top, Ø34.9 boss, Ø12.1 axle), 300 mm of steerer above the seat plane. Interpretations to confirm: R100 is taken as
+the blade **centre-line** radius; the blade spacing (136.2 centre to centre) is scaled off the picture; the Ø50 head is
+modelled solid. Drawing features **not modelled**: flat-mount hole pattern and the 7.5 deg tab angle, mid-blade and
+R5/R80 eyelets, the Ø6.3 cable hole, M12x1.5 thread detail. Viewer variant `drawing`; FEA: `python -m forkfea run
+--preset drawing` (not yet run for the new geometry).

@@ -73,6 +73,21 @@ def _halfspace_y(sign, y0, big=1200.0):
     return box(c, [big, big, big])
 
 
+def _dropout_body(L: Layout, A, d0):
+    """Dropout before the inner-face and axle-bore cuts."""
+    dp = L.P.dropout
+    if dp.style == "plug":
+        return cyl(A - dp.below_axle * d0, d0, L.R_bo, L.s_plug + dp.below_axle)
+    if dp.style != "forged":
+        raise ValueError(f"dropout.style must be 'forged' or 'plug', not {dp.style!r}")
+    # forged: round boss round the axle (sphere), funnel flaring to the weld land (top_diameter) where the
+    # blade butts on; the weld line is the blade OD circle on the flat top face.
+    r_boss, r_top = dp.boss_diameter / 2, dp.top_diameter / 2
+    cone = cq.Solid.makeCone(r_boss, r_top, L.s_plug, V(A), V(d0))
+    ball = cq.Solid.makeSphere(r_boss, V(A), V(d0), -90, 90, 360)
+    return fuse(cone, ball)
+
+
 def _blade(L: Layout, sign: int):
     """Returns (outer_solid_without_bore, hollow_blade, plug)."""
     P = L.P
@@ -101,7 +116,7 @@ def _blade(L: Layout, sign: int):
     bore = fuse(*bore_parts) if len(bore_parts) > 1 else bore_parts[0]
     hollow = outer.cut(bore)
 
-    plug = cyl(A - P.dropout.below_axle * d0, d0, R_bo, s_plug + P.dropout.below_axle)
+    plug = _dropout_body(L, A, d0)
     plug = plug.cut(_halfspace_y(-sign, -hub2))  # flat inner face at the hub width
     a0 = np.array([A[0], sign * (hub2 - 2.0), A[2]])
     axle = cyl(a0, sign * Y, P.geometry.axle_diameter / 2, 60)
@@ -131,12 +146,10 @@ def _crowned(L: Layout):
 
 def _unicrown_extras(L: Layout):
     P = L.P
-    t_p = P.unicrown.plate_thickness
-    rs = P.race_seat
-    plate = (cq.Workplane("XZ").center(0, L.z_apex).ellipse(L.R_bo, L.R_bo / np.sin(L.beta))
-             .extrude(t_p / 2, both=True).val())
-    ring = cyl([0, 0, -rs.embed], Z, rs.od / 2, rs.height + rs.embed)
-    return plate, ring
+    u, rs = P.unicrown, P.race_seat
+    head = cyl([0, 0, -u.head_height], Z, u.head_od / 2, u.head_height)
+    ring = cyl([0, 0, -rs.embed], Z, rs.od / 2, rs.height + rs.embed)  # race-seat spigot on top of the head
+    return head, ring
 
 
 def _tab(L: Layout):
@@ -231,20 +244,13 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
             A, d0, _ = L.side(sign)
             welds[f"blade_{s}_crown"] = tube_plane_ring(A, d0, L.R_bo, -h_c)
     else:
-        plate, ring = _unicrown_extras(L)
-        parts["plate"], parts["race_ring"] = plate, ring
-        solids += [plate, ring]
+        head, ring = _unicrown_extras(L)
+        parts["head"], parts["race_ring"] = head, ring
+        solids += [head, ring]
         rs = P.race_seat
-        welds["ring_steerer"] = circle_pts([0, 0, rs.height], Z, L.r_so)
-        t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-        for sign, s in ((+1, "L"), (-1, "R")):
-            # mitre seam blade/plate (ellipse on the plate face), minus the part buried in the steerer
-            ell = np.c_[L.R_bo * np.cos(t), np.full_like(t, sign * L.y_end),
-                        L.z_apex + L.R_bo / np.sin(L.beta) * np.sin(t)]
-            ell = ell[~_inside_cyl(ell, L.r_so, L.z_sb, L.z_st)]
-            welds[f"blade_{s}_plate"] = ell
-            # blade tube / steerer saddle
-            pending += [(f"blade_{s}_steerer", outers[s], steer_outer), (f"ring_blade_{s}", ring, outers[s])]
+        welds["ring_steerer"] = circle_pts([0, 0, rs.height], Z, L.r_so)  # steerer exits the race-seat spigot
+        for s in ("L", "R"):
+            pending.append((f"blade_{s}_head", outers[s], head))  # saddle where each blade arch meets the head
 
     body = fuse(*solids).cut(steer_bore)
     for name, a, b in pending:
@@ -268,13 +274,13 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
 def build_tyre(P, L: Layout) -> cq.Shape:
     """Section of the tyre over the crown, for the clearance check only.
 
-    A torus segment (circular section, diameter = tyre width, so tyre height = width: ASSUMPTION)
+    A torus segment (circular section of diameter = tyre width, outer diameter from the drawing)
     centred above the wheel centre.  It is NOT part of ``ForkCAD.parts``/``body``, so meshing, FEA and
     the weld/HAZ bookkeeping never see it.
     """
     w, g = P.wheel, P.geometry
     r_t = g.tyre_width / 2
-    R = w.bead_seat_diameter / 2 + r_t
+    R = w.tyre_outer_diameter / 2 - r_t
     half = w.tyre_section_half_angle_deg
     c = cq.Vector(float(L.A[0]), 0.0, float(L.A[2]))
     seg = (cq.Workplane("XY").center(R, 0).circle(r_t)

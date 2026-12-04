@@ -20,35 +20,41 @@ params = { variant = "crowned", blade_wall = 1.4, bend_radius = 110.0 }
 [[variants]]
 slug = "unicrown-r90-t12"
 title = "Unicrown, R90, 1.2 mm blade wall"
-description = "Blades bent toward the steerer (centreline radius 90 mm) and mitred against a web plate; welded race-seat ring."
+description = "Blades bent toward the steerer (centreline radius 90 mm) and welded into a 50 mm central head carrying the race-seat spigot."
 params = { variant = "unicrown", blade_wall = 1.2, bend_radius = 90.0 }
 
 [[variants]]
 slug = "unicrown-r110-t12"
 title = "Unicrown, R110, 1.2 mm blade wall"
-description = "Blades bent toward the steerer (centreline radius 110 mm) and mitred against a web plate; welded race-seat ring."
+description = "Blades bent toward the steerer (centreline radius 110 mm) and welded into a 50 mm central head carrying the race-seat spigot."
 params = { variant = "unicrown", blade_wall = 1.2, bend_radius = 110.0 }
 
 [[variants]]
 slug = "unicrown-r130-t12"
 title = "Unicrown, R130, 1.2 mm blade wall"
-description = "Blades bent toward the steerer (centreline radius 130 mm) and mitred against a web plate; welded race-seat ring."
+description = "Blades bent toward the steerer (centreline radius 130 mm) and welded into a 50 mm central head carrying the race-seat spigot."
 params = { variant = "unicrown", blade_wall = 1.2, bend_radius = 130.0 }
 
 [[variants]]
 slug = "unicrown-r90-t14"
 title = "Unicrown, R90, 1.4 mm blade wall"
-description = "Blades bent toward the steerer (centreline radius 90 mm) and mitred against a web plate; welded race-seat ring."
+description = "Blades bent toward the steerer (centreline radius 90 mm) and welded into a 50 mm central head carrying the race-seat spigot."
 params = { variant = "unicrown", blade_wall = 1.4, bend_radius = 90.0 }
 
 [[variants]]
 slug = "unicrown-r110-t14"
 title = "Unicrown, R110, 1.4 mm blade wall"
-description = "Blades bent toward the steerer (centreline radius 110 mm) and mitred against a web plate; welded race-seat ring."
+description = "Blades bent toward the steerer (centreline radius 110 mm) and welded into a 50 mm central head carrying the race-seat spigot."
 params = { variant = "unicrown", blade_wall = 1.4, bend_radius = 110.0 }
 
 [[variants]]
 slug = "unicrown-r130-t14"
 title = "Unicrown, R130, 1.4 mm blade wall"
-description = "Blades bent toward the steerer (centreline radius 130 mm) and mitred against a web plate; welded race-seat ring."
+description = "Blades bent toward the steerer (centreline radius 130 mm) and welded into a 50 mm central head carrying the race-seat spigot."
 params = { variant = "unicrown", blade_wall = 1.4, bend_radius = 130.0 }
+
+[[variants]]
+slug = "drawing"
+title = "Matches the manufacturer drawing (405-50, R100 unicrown)"
+description = "Parameters from the manufacturer drawing: steerer 28.6 x 1.55, blades 31.8 x 1.55, axle-to-crown 405, offset 50, hub 100, tyre 700x55C (722 OD), unicrown R100 into a 50 mm head, forged funnel dropouts (38 top, 34.9 boss, 12.1 axle). Preset: fork/presets/drawing.yaml."
+params = { variant = "unicrown", blade_wall = 1.55, bend_radius = 100.0, preset = "drawing" }

@@ -23,6 +23,8 @@ def tag_of(P) -> str:
     t = f"{P.variant}_w{P.blades.wall}"
     if P.variant == "unicrown":
         t += f"_R{int(P.unicrown.bend_radius)}"
+    if P.preset:
+        t += f"_{P.preset}"
     return t
 
 

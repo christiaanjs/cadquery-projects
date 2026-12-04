@@ -36,10 +36,28 @@ def load_yaml(name: str, config_dir: Path | None = None) -> dict:
         return yaml.safe_load(f)
 
 
-def load_params(overrides: dict | None = None, config_dir: Path | None = None) -> NS:
-    """overrides: {"blades.wall": 1.2, "variant": "crowned", ...}"""
+def _flatten(d: dict, prefix: str = "") -> dict:
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.update(_flatten(v, f"{prefix}{k}."))
+        else:
+            out[f"{prefix}{k}"] = v
+    return out
+
+
+def load_params(overrides: dict | None = None, config_dir: Path | None = None,
+                preset: str | None = None) -> NS:
+    """overrides: {"blades.wall": 1.2, "variant": "crowned", ...}; ``preset`` names a file in
+    fork/presets/ whose values are applied first (explicit overrides win)."""
     raw = copy.deepcopy(load_yaml("params.yaml", config_dir))
-    for key, val in (overrides or {}).items():
+    overrides = dict(overrides or {})
+    preset = overrides.pop("preset", None) or preset
+    merged = {}
+    if preset:
+        merged.update(_flatten(load_yaml(f"presets/{preset}.yaml", config_dir)))
+    merged.update(overrides or {})
+    for key, val in merged.items():
         if val is None:
             continue
         node = raw
@@ -49,6 +67,7 @@ def load_params(overrides: dict | None = None, config_dir: Path | None = None) -
         if parts[-1] not in node:
             raise KeyError(f"unknown parameter {key!r}")
         node[parts[-1]] = _coerce(val) if isinstance(val, str) else val
+    raw["preset"] = preset
     P = _wrap(raw)
     validate(P)
     return P
