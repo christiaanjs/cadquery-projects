@@ -170,17 +170,19 @@ def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
     mp = cad.P.mesh
     first, size0 = getattr(mp, "algorithm_2d", 6), getattr(mp, "size_head", None)
     ctx = mp_.get_context("fork")
-    tries = [(first, 0.0)] + [(first, d) for d in (0.1, -0.1, 0.2, -0.2, 0.3)] + [(1, 0.0), (2, 0.0)]
+    # (2D algorithm, head size offset, global scale factor) - gmsh's high-order optimiser aborts on some size combinations
+    tries = [(first, 0.0, 1.0)] + [(first, d, 1.0) for d in (0.1, -0.1, 0.2, -0.2, 0.3)] + [(1, 0.0, 1.0), (2, 0.0, 1.0)]
+    tries += [(first, 0.0, 1.03), (first, 0.0, 0.97), (first, 0.1, 1.06), (first, -0.1, 0.94), (1, 0.0, 1.03), (2, 0.0, 0.97)]
     last = "no attempt"
     try:
-        for n, (alg, d) in enumerate(tries, 1):
+        for n, (alg, d, f) in enumerate(tries, 1):
             mp.algorithm_2d = alg
-            sc = scale
+            sc = scale * f
             if d:
                 if size0:
                     mp.size_head = size0 + d
                 else:
-                    sc = scale * (1 + d / 4)
+                    sc = sc * (1 + d / 4)
             q = ctx.Queue()
             proc = ctx.Process(target=_mesh_child, args=(cad, out_dir, sc, verbose, q))
             proc.start()

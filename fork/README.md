@@ -12,8 +12,9 @@ and mass, so design variants can be **compared**. It is not a certification tool
 > chosen by `test.bicycle_class` in `params.yaml` (`city_trekking` 1000 N default, `mountain` 1500 N, `racing`
 > 1200 N static bending; override with `--set test.bicycle_class=mountain`; the run tag does not include the class,
 > so use a separate `--out` per class). The braking case reuses the static-bending magnitude (ASSUMPTION), the
-> disc case is 1000 N rearward on a 368 mm torque arm (`wheel.torque_arm`, 700c) plus the caliper reaction at the
-> mount (pad friction radius is an ASSUMPTION). Fatigue, impact, torsion and tensile figures are recorded in
+> disc case is 1000 N rearward on a 368 mm torque arm (`wheel.torque_arm`, 700c): the caliper reaction F x arm / r_pad acts on the
+> mount and, for wheel equilibrium, the opposite force acts at the (disc-side) axle, so the fork's net force is the 1000 N (pad friction
+> radius is an ASSUMPTION). Fatigue, impact, torsion and tensile figures are recorded in
 > `loads.yaml` but not modelled.
 
 ## Install
@@ -74,9 +75,11 @@ Any parameter can be overridden: `--set haz.width=8 --set unicrown.head_od=46`. 
   blade bore stops where the tube clears the steerer. The 2.0 mm head wall is an ASSUMPTION.
 * Wall thinning: the bore of each unicrown bend is offset toward the outside of the bend by `factor * wall`, so the outer
   wall is `(1 - factor) * wall`.
-* Dropouts (`dropout.style`): `forged` (default) = funnel flaring to Ø`top_diameter` at the weld plane (the blade butts on
-  it; the weld line is the blade-OD circle) over a round Ø`boss_diameter` boss round the axle, flat inner face at the
-  hub width, axle bore; `plug` = the earlier plain round plug of the blade OD.
+* Dropouts (`dropout.style`): `hooded` (default) = thin axle flange (Ø`hood_od`, `flange_thickness`, flat inner face at the
+  hub width, axle bore) plus a thin sleeve (outer Ø`hood_od`) wrapping the blade end, its rim cut obliquely
+  (`hood_cut_angle`) so it is a hood that is tallest at the rear; the weld line is the sleeve rim on the blade OD. A pair weighs
+  about 56 g (35 mm OD / 35 mm flange, like machined Ti hooded dropouts). `forged` = funnel + round boss (about 137 g each);
+  `plug` = plain round plug.
 * Disc: simplified flat-mount tab on the left blade at `caliper_angle` / `mount_radius` from the axle.
 * HAZ: every element whose centroid lies within `haz.width` of a weld line gets the annealed material and belongs to
   the HAZ band of the nearest weld (`haz_<weld>`). Weld lines are analytic rings (tube/plug, tube/crown, steerer/crown)
@@ -86,7 +89,8 @@ Any parameter can be overridden: `--set haz.width=8 --set unicrown.head_od=46`. 
   clamp). Each dropout bore is a rigid body with a reference node at the axle; the axle load is split 50/50. The
   caliper reaction acts on the rigid tab face. The beam model uses the same idealisation.
 * Loads: `static_bending` and `braking` apply a fore-aft force at the axle (forward / rearward). `disc_brake`: rearward
-  force F at the axle plus caliper reaction `F * R_wheel / r_pad`, tangential to the rotor at the tab.
+  force F shared by the dropouts, caliper reaction `Fc = F * R_wheel / r_pad` on the tab tangential to the rotor, and the
+  opposite `-Fc` at the left (disc-side) dropout (wheel equilibrium; an earlier version omitted it, which loaded the headset with a net Fc and made every disc result far too high).
 
 ## Mesh
 
@@ -137,24 +141,31 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
   R130 bends overlap the tyre section; crowned clears by 9.6 mm and unicrown R90 by 0.4 mm. The
   baseline dimensions were not changed.
 
-- **Head wall sweep (drawing preset, `unicrown.head_wall`):** the 2 mm wall is too thin - body peaks 1,179 MPa and head weld
-  band 2,213 MPa under static bending (yield 725 / 485 MPa). Mass / static-bending body peak / worst weld-band peak:
-  2 mm 1,232 g / 1,179 / 2,213 MPa; 3 mm 1,257 g / 1,101 / 830; **4 mm 1,281 g / 443 / 566 (ring_steerer)**; 5 mm 1,303 g / 453 / 555;
-  solid 1,398 g / 445 / 535 MPa. From 4 mm the body is under yield for static bending and the peak moves to the
-  steerer / race-seat weld band (about 1.15 x the annealed yield); more wall than 4 mm buys little. The disc-brake case
-  stays above yield in every variant (body 1,400-4,400 MPa), so the case itself (1000 N rearward + caliper reaction at
-  the tab) is the limiting one. Single linear load cases: compare, do not certify. The 2 mm numbers keep rising with mesh
-  refinement (peaks at the head's bottom rim, where the tyre-clearance cut leaves a knife-edge against the blade tube).
-- **gmsh abort:** the high-order optimiser aborts (uncatchable) for some `mesh.size_head` values on this geometry; with it
-  off, the quadratic elements invert. The head-wall runs therefore use `size_head` 1.5 (2, 3, 5 mm), 1.6 (4 mm) and 2.0 (solid),
-  chosen by trial; the tag of each run does not record it.
-- **Static bending vs braking differ slightly for some unicrown configs** (R130 w1.2: 17.79 vs 17.71 mm; R130 w1.4:
-  16.55 vs 15.81 mm), though the two cases are the same load with opposite sign and the model is linear; the crowned and
-  other unicrown cases agree exactly. Cause not found (suspect the solver or mesh state on those two runs).
+- **Head wall sweep (drawing preset, hooded dropouts, 410 / 55, corrected disc load).** Mass; static-bending body peak /
+  worst weld-band hot-spot peak; disc-brake body peak / worst weld-band hot-spot peak (yield 725 body, 485 HAZ, MPa):
+  2 mm 979 g; 1,109 / 2,485; 2,892 / 4,860. 3 mm 1,004 g; 1,031 / 944; 2,862 / 2,383.
+  **4 mm 1,028 g; 565 / 604; 1,088 / 1,991.** 5 mm 1,050 g; 463 / 538; 880 / 1,178. Solid 1,145 g; 448 / 435; 832 / 1,179.
+  Under static bending 4 mm brings the body under yield and 5 mm or solid bring the weld band close to the HAZ yield; the
+  2 mm wall is far too thin. The disc case stays above yield at the head (hot-spot 1.2-2.4 x HAZ yield even for a solid head), with
+  the worst weld band at the tab-blade weld; the tab shape and the pad radius are my assumptions, so that case says more about
+  the tab design than the head. Single linear load cases: compare, do not certify. Peaks at the 2 mm head keep rising with
+  mesh refinement (head bottom rim where the tyre-clearance cut leaves a knife-edge against the blade tube).
+- **Steel reference (4130, same geometry, unicrown w1.4 R110, 2 mm head):** stresses equal the titanium run within about 1 %
+  (body 1,295 vs 1,287 MPa static, 2,631 vs 2,622 MPa disc): stress follows force and shape, not material. Axle deflection
+  and strain are about half (8.4 vs 17.2 mm), so steel only buys stiffness, not lower stress. No 4130 yield is stored
+  (`materials.yaml`), so no steel utilisation is computed.
+- **Solver glitch guard:** occasionally ccx returns absurd stresses (1e5 MPa) with normal displacements in a case that solves cleanly when
+  repeated (seen 3 times, not reproducible, cause unknown). `run_config` re-solves when a body peak exceeds 1e4 MPa or when braking
+  differs from static bending by more than 2 %.
+- **gmsh aborts:** gmsh's high-order optimiser aborts (uncatchable) for some size combinations on this geometry. `mesh_fork`
+  therefore meshes in a child process, retries other 2D algorithms / head sizes / small global-scale changes, rejects meshes with a
+  non-positive Jacobian at the C3D10 integration points and meshes over `mesh.max_tets`. The attempt count and the head size
+  used are in the mesh stats (`attempts`, `size_head`). The solid-head run needed `mesh.size_head: 2.4` and `mesh.max_tets: 175000`
+  (it ran out of memory at 200k tets); convergence levels use scales 1.5 / 1.3 / 1.15 / 1.0 (1.8 aborts every attempt).
 - **Mesh fallback:** if gmsh rejects the surface mesh ("overlapping facets"), `mesh_fork` retries with MeshAdapt/Delaunay;
   the algorithm used is stored in the mesh stats (`algorithm_2d`). `unicrown_w1.4_R90` needed it.
-- **Preset values:** the drawing preset's axle-to-crown / offset were set to 410 / 55 at the user's request, so the preset
-  is no longer a literal copy of the drawing's 405 / 50.
+- **Preset values:** the drawing preset's axle-to-crown / offset were set to 410 / 55, and its dropouts to the hooded style, at the user's
+  request, so it is no longer a literal copy of the drawing (405 / 50, forged 38 / 34.9 dropout).
 
 ## Manufacturer-drawing preset
 

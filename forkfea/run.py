@@ -123,6 +123,18 @@ def run_config(overrides: dict, out_dir, cases=CASES, scale=1.0, material="ti", 
                mass_kg=cad.mass_kg(mat.density), mesh_s=time.time() - t0, cases={})
     for case in cases:
         s = solve_case(mesh, cad, mats, loads, case, wd / case, material=material)
+        # Solver glitch guard (seen a few times: absurd stresses, 1e5 MPa, with normal displacements, in a case that
+        # solves cleanly when repeated): braking is the static-bending load reversed, so it must reproduce it; and no
+        # body peak of a physical run reaches 1e4 MPa. If either fails, solve again (up to twice).
+        ref = res["cases"].get("static_bending") if case == "braking" else None
+        for _ in range(2):
+            vm = summarize(s, mats)["body_vm"]
+            bad = vm > 1.0e4 or (ref is not None and abs(vm - ref["body_vm"]) > 0.02 * ref["body_vm"])
+            if not bad:
+                break
+            if verbose:
+                print(f"  {case}: implausible body peak {vm:.0f} MPa; solving again", flush=True)
+            s = solve_case(mesh, cad, mats, loads, case, wd / case, material=material)
         b = beam_case(P, mat, loads, case)
         entry = dict(axle_defl_mm=s["axle_defl_mag"], axle_disp=s["axle_disp"].tolist(),
                      beam_defl_mm=b["axle_defl_mag"], beam_over_solid=b["axle_defl_mag"] / s["axle_defl_mag"],
