@@ -76,3 +76,19 @@ def test_beam_matches_solid_within_15_percent(crowned_coarse):
     s = solve_case(mesh, cad, M, Ld, "braking", wd / "braking")
     b = beam_case(P, M.ti_cwsr, Ld, "braking")
     assert abs(b["axle_defl_mag"] / s["axle_defl_mag"] - 1) < 0.15
+
+
+def test_min_jacobian_detects_inverted_tets():
+    import numpy as np
+
+    from forkfea.mesh import min_jacobian
+
+    corners = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], float)
+    mids = np.array([(corners[i] + corners[j]) / 2 for i, j in ((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3))])
+    nodes = np.vstack([corners, mids])
+    tets = np.arange(10)[None, :]
+    assert min_jacobian(nodes, tets) == pytest.approx(1.0)  # det of the unit tet's linear map
+    flipped = nodes.copy()
+    flipped[[1, 2]] = flipped[[2, 1]]
+    flipped[[4, 6]] = flipped[[6, 4]]  # swap corners 2<->3 and their mid-edge nodes: orientation reversed
+    assert min_jacobian(flipped, tets) < 0

@@ -94,6 +94,7 @@ mesh:
   refine_dist: 9           # distance over which size_weld applies around weld lines
   algorithm_2d: 6          # gmsh 2D algorithm (6 frontal-Delaunay; 5 Delaunay, 1 MeshAdapt, 8 frontal-Delaunay quads)
   high_order_optimize: 1   # gmsh high-order optimiser (1 = on; it can abort on sliver geometry, then use 0)
+  max_tets: 205000         # meshes above this are rejected (the direct solver runs out of memory above ~210k tets)
   order: 2                 # quadratic tetrahedra
 
 post:

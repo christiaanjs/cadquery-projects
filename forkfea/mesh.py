@@ -132,6 +132,26 @@ def _classify_surfaces(cad: ForkCAD, nodes, tris):
     return out
 
 
+def min_jacobian(nodes: np.ndarray, tets: np.ndarray) -> float:
+    """Smallest Jacobian determinant over the 4 integration points of every C3D10 element (ccx stops on <= 0)."""
+    a, b = 0.1381966011250105, 0.5854101966249685
+    pts = [(b, a, a), (a, b, a), (a, a, b), (a, a, a)]
+    x = nodes[tets]  # (M,10,3)
+    jmin = np.inf
+    for xi, eta, zeta in pts:
+        L = np.array([1 - xi - eta - zeta, xi, eta, zeta])
+        # derivatives of the quadratic tet shape functions w.r.t. (xi, eta, zeta)
+        dL = np.array([[-1, -1, -1], [1, 0, 0], [0, 1, 0], [0, 0, 1]], float)  # dL_i / d(xi,eta,zeta)
+        dN = np.zeros((10, 3))
+        for i in range(4):
+            dN[i] = (4 * L[i] - 1) * dL[i]
+        for k, (i, j) in enumerate(((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3))):
+            dN[4 + k] = 4 * (L[i] * dL[j] + L[j] * dL[i])
+        J = np.einsum("ni,mnj->mij", dN, x)  # (M,3,3): rows = parametric direction
+        jmin = min(jmin, float(np.linalg.det(J).min()))
+    return jmin
+
+
 def _mesh_child(cad, out_dir, scale, verbose, q):
     try:
         q.put(("ok", _mesh_fork(cad, out_dir, scale, verbose)))
@@ -145,6 +165,7 @@ def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
     / Delaunay (2) surface algorithms and with a slightly different head element size (or global scale for the crowned
     fork). What was used is recorded in the mesh stats (algorithm_2d, size_head, attempts)."""
     import multiprocessing as mp_
+    import queue
 
     mp = cad.P.mesh
     first, size0 = getattr(mp, "algorithm_2d", 6), getattr(mp, "size_head", None)
@@ -163,16 +184,27 @@ def mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh:
             q = ctx.Queue()
             proc = ctx.Process(target=_mesh_child, args=(cad, out_dir, sc, verbose, q))
             proc.start()
-            try:
-                kind, val = q.get(timeout=1800)
-            except Exception:
-                kind, val = "err", f"mesher died (exit code {proc.exitcode})"
+            while True:  # a child that aborts never answers: stop waiting as soon as it is gone
+                try:
+                    kind, val = q.get(timeout=2)
+                    break
+                except queue.Empty:
+                    if not proc.is_alive():
+                        try:
+                            kind, val = q.get(timeout=2)
+                        except queue.Empty:
+                            kind, val = "err", f"mesher died (exit code {proc.exitcode})"
+                        break
             proc.join()
             if kind == "ok":
+                cap = getattr(mp, "max_tets", None)
+                if cap and len(val.tets) > cap:  # too big for the direct solver on this machine: try another variant
+                    last = f"mesh has {len(val.tets)} tets (> mesh.max_tets {cap})"
+                    continue
                 val.stats.update(attempts=n, size_head=getattr(mp, "size_head", None))
                 return val
             last = val
-            if kind == "err" and "overlapping facets" not in val and "mesher died" not in val:
+            if kind == "err" and not any(k in val for k in ("overlapping facets", "mesher died", "inverted element")):
                 raise RuntimeError(val)
     finally:
         mp.algorithm_2d, mp.size_head = first, size0
@@ -280,6 +312,9 @@ def _mesh_fork(cad: ForkCAD, out_dir, scale: float = 1.0, verbose=False) -> Mesh
     mesh.tri_region = _classify_surfaces(cad, nodes, tris)
     mesh.bc_zone = _bc_zone(cad, cen)
     h_edge = np.linalg.norm(nodes[tets[:, 0]] - nodes[tets[:, 1]], axis=1)
+    jm = min_jacobian(nodes, tets)
+    if jm <= 0:
+        raise RuntimeError(f"inverted element in the quadratic mesh (min Jacobian {jm:.3g} mm3)")
     mesh.stats = dict(
         n_nodes=len(nodes), n_tets=len(tets), min_sicn=float(np.min(q)), mean_edge=float(h_edge.mean()),
         mesh_volume_mm3=float(vol.sum()), cad_volume_mm3=cad.volume_mm3, scale=scale,
