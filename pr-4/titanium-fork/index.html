@@ -40,4 +40,10 @@ td.set, .set code { font-weight:600; color:var(--accent); }
 <code>forkfea</code> package at the repo root. Dimensions are in <code>fork/params.yaml</code>; the CAD, beam model, meshing and
 CalculiX FEA pipeline, assumptions and report are described in <code>fork/README.md</code>.</p>
 <p>Variants here are the sweep matrix: crowned x blade wall {1.2, 1.4} and unicrown x wall x bend radius {90, 110, 130}.
-The FEA loads are placeholders (not the ISO 4210-6 values); see the fork README.</p></div><p class="meta" style="margin-top:3em">Generated 2026-12-04 01:01 UTC · units: mm</p></main></body></html>
+The FEA loads are placeholders (not the ISO 4210-6 values); see the fork README.</p>
+<h2>Tyre clearance view</h2>
+<p>Each variant also shows a <code>tyre_section</code> part: a 700c x 55 tyre arc (bead seat 622 mm, circular
+section of diameter = tyre width, 80 degrees of arc centred on the top of the wheel) placed over the
+crown. It is a viewer/clearance aid only: it is built by <code>build_tyre</code> and is not in the fork body, so
+meshing and FEA never see it. <code>cqp build</code> prints either the minimum gap or the overlap volume
+(<code>TYRE CLEARANCE: ...</code>). The section shape and arc extent are ASSUMPTIONS in <code>fork/params.yaml</code>.</p></div><p class="meta" style="margin-top:3em">Generated 2026-12-04 01:18 UTC · units: mm</p></main></body></html>
