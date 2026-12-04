@@ -53,7 +53,21 @@ def part_rows(model: Model, unit_mm: float = 1.0, unit: str = "mm") -> list[dict
             },
         )
         row["qty"] += 1
+        m = _mass_g(model.part_meta.get(name) or model.part_meta.get(base), shape)
+        if m is not None:
+            row["mass_g"] = round(m, 1)
     return sorted(groups.values(), key=lambda r: r["name"])
+
+
+def _mass_g(options: dict | None, shape) -> float | None:
+    """Mass in g of one part: explicit ``mass_g`` option, else ``density`` (kg/m³) x volume. None if neither."""
+    if not options:
+        return None
+    if options.get("mass_g") is not None:
+        return float(options["mass_g"])
+    if options.get("density") and shape.ShapeType() in ("Solid", "Compound", "CompSolid"):
+        return shape.Volume() * 1e-9 * float(options["density"]) * 1000.0  # shapes are in mm here
+    return None
 
 
 def _hex(color) -> str | None:

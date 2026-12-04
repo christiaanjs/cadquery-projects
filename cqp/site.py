@@ -110,15 +110,32 @@ def _parts_html(model: dict) -> str:
     parts = model.get("parts") or []
     if len(parts) < 2:
         return ""
+    has_mass = any("mass_g" in p for p in parts)
     rows = []
     for p in parts:
         swatch = f'<span class="sw" style="background:{e(p["color"])}"></span>' if p.get("color") else ""
         rows.append(
             f'<tr><td>{swatch}{e(p["name"])}</td><td class="num">{p["qty"]}</td>'
-            f'<td>{e(p["size"])}</td><td class="num">{p["volume_cm3"] or ""}</td></tr>'
+            f'<td>{e(p["size"])}</td><td class="num">{p["volume_cm3"] or ""}</td>'
+            + (f'<td class="num">{p["mass_g"] * p["qty"]:.0f}</td>' if "mass_g" in p else "<td></td>" if has_mass else "")
+            + "</tr>"
         )
+    total = ""
+    if has_mass and model.get("mass_g") is not None:
+        total = (f'<tr><td colspan="4"><b>Total</b></td><td class="num"><b>{model["mass_g"]:.0f}</b></td></tr>')
     return ("<h3>Parts</h3><table><tr><th>Part</th><th>Qty</th><th>Size (L × W × H)</th>"
-            f"<th>Volume (cm³)</th></tr>{''.join(rows)}</table>")
+            f"<th>Volume (cm³)</th>{'<th>Mass (g)</th>' if has_mass else ''}</tr>{''.join(rows)}{total}</table>")
+
+
+def _stats_html(model: dict) -> str:
+    stats = model.get("stats") or []
+    if not stats:
+        return ""
+    rows = "".join(
+        f'<tr><td>{e(st["label"])}</td><td class="num">{e(st["value"])}</td><td>{e(st.get("unit", ""))}</td></tr>'
+        for st in stats
+    )
+    return f"<h3>Model info</h3><table><tr><th>Item</th><th>Value</th><th>Unit</th></tr>{rows}</table>"
 
 
 def _bom_html(project: Project) -> str:
@@ -159,11 +176,12 @@ def _model_html(project: Project, manifest: dict, model: dict, multi: bool,
         f'<a href="{e(d["file"])}" download>SVG {e(d["label"])}</a>' for d in model.get("drawings", [])
     )
     info = (f'<p class="meta">{e(model["bbox_label"])} (X × Y × Z) · {model["solids"]} solid(s) · '
-            f'{model["volume_cm3"]} cm³</p>')
+            f'{model["volume_cm3"]} cm³'
+            + (f' · {model["mass_g"]:.0f} g' if model.get("mass_g") is not None else "") + '</p>')
     return (
         f'{heading}{info}<iframe class="viewer" loading="lazy" title="3D viewer: {e(model["name"])}" '
         f'src="{root}viewer/index.html?{q}"></iframe>'
-        f'{_params_html(model)}{_parts_html(model)}'
+        f'{_params_html(model)}{_stats_html(model)}{_parts_html(model)}'
         f'<h3>Drawings</h3><div class="drawings">{drawings}</div>'
         f'<h3>Downloads</h3><div class="dl">{downloads}</div>'
     )

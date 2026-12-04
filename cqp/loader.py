@@ -51,6 +51,8 @@ class Model:
     log: str = ""
     overrides: dict = field(default_factory=dict)   # the variant overrides applied to params
     views: dict = field(default_factory=dict)       # custom drawing views registered via add_view()
+    stats: list = field(default_factory=list)       # custom info rows registered via add_stat()
+    part_meta: dict = field(default_factory=dict)   # part name -> show_object options (density, mass_g, ...)
 
     def compound(self) -> cq.Compound:
         return self.assembly.toCompound()
@@ -127,7 +129,8 @@ def _parse_color(s: str, alpha: float) -> cq.Color:
     return cq.Color(s)
 
 
-def _assemble(shown: list[tuple[object, str | None, dict | None]], fallback: str) -> cq.Assembly:
+def _assemble(shown: list[tuple[object, str | None, dict | None]], fallback: str,
+              meta: dict | None = None) -> cq.Assembly:
     if len(shown) == 1 and isinstance(shown[0][0], cq.Assembly):
         return shown[0][0]
     root = cq.Assembly(name="root")
@@ -139,7 +142,10 @@ def _assemble(shown: list[tuple[object, str | None, dict | None]], fallback: str
         base = name or (f"part_{i}" if len(shown) > 1 else fallback)
         n = used.get(base, 0)
         used[base] = n + 1
-        root.add(_as_shape(obj), name=base if n == 0 else f"{base}_{n}", color=_color(options))
+        pname = base if n == 0 else f"{base}_{n}"
+        if meta is not None and options:
+            meta[pname] = dict(options)
+        root.add(_as_shape(obj), name=pname, color=_color(options))
     return root
 
 
@@ -170,13 +176,19 @@ def load_model(path: Path, scale: float = 1.0, overrides: dict | None = None) ->
         except RenderError as e:
             raise ModelError(f"{path.name}: view '{name}': {e}") from e
 
+    stats: list[dict] = []
+
+    def add_stat(label, value, unit=""):
+        """Report a custom info row (label, value, optional unit) on the model's page and in `cqp build`."""
+        stats.append({"label": str(label), "value": value, "unit": str(unit or "")})
+
     buf = io.StringIO()
     # Let models import sibling helper modules (e.g. `from bracket import build`).
     sys.path.insert(0, str(path.parent))
     try:
         with redirect_stdout(buf):
             ns = runpy.run_path(
-                str(path), init_globals={"show_object": capture, "add_view": add_view}, run_name="__cqp_model__"
+                str(path), init_globals={"show_object": capture, "add_view": add_view, "add_stat": add_stat}, run_name="__cqp_model__"
             )
             params = dict(ns.get("PARAMS", {}))
             applied = {k: v for k, v in (overrides or {}).items() if k in params}
@@ -188,6 +200,7 @@ def load_model(path: Path, scale: float = 1.0, overrides: dict | None = None) ->
                 params.update(applied)
                 shown.clear()
                 views.clear()
+                stats.clear()
                 buf.seek(0)
                 buf.truncate()
                 value = ns["build"](**params)
@@ -215,7 +228,8 @@ def load_model(path: Path, scale: float = 1.0, overrides: dict | None = None) ->
             "or define build()."
         )
     try:
-        assy = _assemble(shown, path.stem)
+        meta: dict = {}
+        assy = _assemble(shown, path.stem, meta)
         if scale != 1.0:
             assy = _scaled(assy, scale)
     except ModelError:
@@ -223,7 +237,7 @@ def load_model(path: Path, scale: float = 1.0, overrides: dict | None = None) ->
     except Exception as e:
         raise ModelError(f"{path.name}: could not assemble result: {e}") from e
     return Model(name=path.stem, path=path, assembly=assy, params=params, log=buf.getvalue(),
-                 overrides=applied, views=views)
+                 overrides=applied, views=views, stats=stats, part_meta=meta)
 
 
 def _scaled(assy: cq.Assembly, scale: float) -> cq.Assembly:

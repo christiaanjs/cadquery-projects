@@ -101,7 +101,10 @@ def write_summary_csvs(results_dir):
 
 def _label(r):
     p = r["params"]
-    return f"{p['variant']} t={p['wall']}" + (f" R={int(p['bend_radius'])}" if p["bend_radius"] else "")
+    hw = p.get("head_wall")
+    return (f"{p['variant']} t={p['wall']}" + (f" R={int(p['bend_radius'])}" if p["bend_radius"] else "")
+            + ("" if hw in (None, 2.0) else (f" head={hw:g}" if hw > 0 else " head=solid"))
+            + (" (drawing)" if "drawing" in r["tag"] else ""))
 
 
 def write_report(results_dir, conv_md: str | None = None, steel: dict | None = None):

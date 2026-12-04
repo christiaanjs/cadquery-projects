@@ -59,6 +59,11 @@ def build(length, width):                      # 1. build(**PARAMS)
 - Several `show_object` calls form an assembly; names become part names in the viewer and parts table.
 - Solids are drawn with hidden lines removed. **Faces, edges and wires are reference geometry**
   (planes, boundaries, axes): shown dashed blue in drawings and never hide anything.
+- **Mass:** give a part `options={"density": 4480}` (kg/m³) to get its mass from its volume, or `options={"mass_g": 12.5}`
+  for an explicit mass. The parts table then shows a Mass column and a total, and the model's page shows the total in the
+  header line. (Parts that overlap, e.g. welded joints, are counted twice: pass `mass_g` yourself if that matters.)
+- **Custom info:** call `add_stat("Tyre clearance", 8.2, "mm")` in a model to add a row to its "Model info" table on the page
+  and to the `cqp build` output. Stats are re-collected for every variant.
 - Files starting with `_` are helpers, not models. Models can import siblings in `models/`.
 - Set `units` in `project.toml` (`mm`, `cm`, `m`, `in`, `ft`). Model coordinates stay in those units;
   everything exported is converted to millimetres and drawing labels use your units.

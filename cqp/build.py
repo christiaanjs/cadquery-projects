@@ -68,6 +68,8 @@ def model_summary(model: Model, project: Project) -> dict:
     comp = model.compound()
     bb = exact_bbox(comp)
     solids = comp.Solids()
+    parts = drawings.part_rows(model, project.scale_to_mm, project.units)
+    masses = [p["qty"] * p["mass_g"] for p in parts if "mass_g" in p]
     return {
         "name": model.name,
         "params": model.params,
@@ -79,7 +81,9 @@ def model_summary(model: Model, project: Project) -> dict:
         ) + f" {project.units}",
         "solids": len(solids),
         "volume_cm3": round(sum(s.Volume() for s in solids) / 1000.0, 3),
-        "parts": drawings.part_rows(model, project.scale_to_mm, project.units),
+        "parts": parts,
+        "mass_g": round(sum(masses), 1) if masses else None,
+        "stats": model.stats,
         "log": model.log.strip(),
     }
 
@@ -224,6 +228,10 @@ def info_text(project: Project, result: BuildResult) -> str:
                 f"{indent}{m['name']}: {m['bbox_label']} (X×Y×Z), {m['solids']} solid(s), "
                 f"{m['volume_cm3']} cm³, {len(m['parts'])} part group(s)"
             )
+            if m.get("mass_g") is not None:
+                lines.append(f"{indent}  mass: {m['mass_g']:g} g")
+            for st in m.get("stats", []):
+                lines.append(f"{indent}  {st['label']}: {st['value']} {st['unit']}".rstrip())
             if m["log"]:
                 lines.extend(f"{indent}  | " + ln for ln in m["log"].splitlines())
 

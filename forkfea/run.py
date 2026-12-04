@@ -23,6 +23,8 @@ def tag_of(P) -> str:
     t = f"{P.variant}_w{P.blades.wall}"
     if P.variant == "unicrown":
         t += f"_R{int(P.unicrown.bend_radius)}"
+    if P.variant == "unicrown" and P.unicrown.head_wall != 2.0:
+        t += f"_hw{P.unicrown.head_wall:g}" if P.unicrown.head_wall > 0 else "_hwsolid"
     if P.preset:
         t += f"_{P.preset}"
     return t
@@ -113,7 +115,8 @@ def run_config(overrides: dict, out_dir, cases=CASES, scale=1.0, material="ti", 
     mesh = mesh_fork(cad, wd, scale=scale)
     mat = mats.steel_4130 if material == "steel" else mats.ti_cwsr
     res = dict(tag=tag, params=dict(variant=P.variant, wall=P.blades.wall,
-                                    bend_radius=(P.unicrown.bend_radius if P.variant == "unicrown" else None)),
+                                    bend_radius=(P.unicrown.bend_radius if P.variant == "unicrown" else None),
+                                    head_wall=(P.unicrown.head_wall if P.variant == "unicrown" else None)),
                material=material, scale=scale, mesh=mesh.stats, bicycle_class=loads.bicycle_class,
                static_bending_N=loads.cases.static_bending.axle_force_N,
                through_wall=through_wall_layers(mesh, cad),

@@ -318,3 +318,35 @@ def test_project_custom_views_and_build(tmp_path):
     (proj / "project.toml").write_text('title = "cv"\n[custom_views.front]\ndirection = [0, 1, 0]\n')
     with pytest.raises(ProjectError, match="clashes"):
         _ = load_project("cv", tmp_path / "projects").custom_views
+
+
+def test_model_stats_and_part_mass(tmp_path):
+    from cqp import site
+
+    proj = tmp_path / "projects" / "ms"
+    (proj / "models").mkdir(parents=True)
+    (proj / "project.toml").write_text('title = "ms"\nunits = "cm"\n')
+    (proj / "models" / "m.py").write_text(textwrap.dedent("""
+        import cadquery as cq
+        PARAMS = {"w": 10}
+        def build(w):
+            show_object(cq.Workplane().box(w, 10, 10), name="block", options={"density": 7850})
+            show_object(cq.Workplane().box(5, 5, 5).translate((20, 0, 0)), name="lump", options={"mass_g": 12.5})
+            show_object(cq.Workplane().box(1, 1, 1).translate((40, 0, 0)), name="ghost")
+            add_stat("Width", w, "cm")
+        build(**PARAMS)
+    """))
+    project = load_project("ms", tmp_path / "projects")
+    m = cqp_build.load_project_models(project)[0]
+    assert m.stats == [{"label": "Width", "value": 10, "unit": "cm"}]
+    s = cqp_build.model_summary(m, project)
+    rows = {r["name"]: r for r in s["parts"]}
+    # cm units: the 10x10x10 cm block is 1000 cm3 = 1e6 mm3 -> 7850 kg/m3 * 1e-3 m3 = 7850 g
+    assert rows["block"]["mass_g"] == pytest.approx(7850.0, rel=1e-6)
+    assert rows["lump"]["mass_g"] == 12.5 and "mass_g" not in rows["ghost"]
+    assert s["mass_g"] == pytest.approx(7862.5)
+    html = site._parts_html(s) + site._stats_html(s)
+    assert "Mass (g)" in html and "7862" in html and "Width" in html
+    # variant overrides re-run build() and reset the stats
+    m2 = load_model(proj / "models" / "m.py", scale=10.0, overrides={"w": 20})
+    assert m2.stats == [{"label": "Width", "value": 20, "unit": "cm"}]

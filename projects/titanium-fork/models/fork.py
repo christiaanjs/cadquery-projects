@@ -32,15 +32,40 @@ def build(variant, blade_wall, bend_radius, preset=""):
     if "add_view" in globals():
         d0 = cad.L.d0
         add_view("blade", direction=(d0[2], 0.0, -d0[0]), up=tuple(d0), label="Front, aligned with blades")
+    # Per-part mass: parts overlap where they are welded together, so each part is charged only for the
+    # volume not already taken by the parts listed before it (and
+    # only material present in the finished body, i.e. with the steerer bore removed); the part masses then add up to the body mass.
+    rho = load_materials().ti_cwsr.density  # kg/m3
+    taken = None
     for name, shape in cad.parts.items():
-        show_object(shape, name=name, options={"color": COLOURS.get(name, "#9aa3ad")})
+        mine = shape.intersect(cad.body)  # only material that exists in the welded body (bores removed)
+        eff = mine if taken is None else mine.cut(taken)
+        taken = mine if taken is None else taken.fuse(mine)
+        show_object(shape, name=name, options={"color": COLOURS.get(name, "#9aa3ad"),
+                                               "mass_g": eff.Volume() * 1e-9 * rho * 1000.0})
+    if "add_stat" in globals():
+        g = P.geometry
+        add_stat("Material", "3Al-2.5V titanium (CWSR), 4480 kg/m3")
+        add_stat("Fork mass (CAD body)", round(mass * 1e3), "g")
+        add_stat("Axle to crown", g.axle_to_crown, "mm")
+        add_stat("Offset", g.offset, "mm")
+        add_stat("Blade centre spacing", round(2 * cad.L.y_b, 1), "mm")
+        add_stat("Blade wall", blade_wall, "mm")
+        if variant == "unicrown":
+            add_stat("Head wall (0 = solid)", P.unicrown.head_wall, "mm")
+            add_stat("Bend radius (centreline)", bend_radius, "mm")
     # Tyre section over the crown: clearance view only, never part of the FEA body/mesh.
     tyre = build_tyre(P, cad.L)
     overlap = tyre.intersect(cad.body).Volume()
     if overlap > 1e-3:
         print(f"TYRE CLEARANCE: INTERFERENCE, tyre section overlaps the fork by {overlap:.0f} mm3")
+        if "add_stat" in globals():
+            add_stat("Tyre clearance", f"INTERFERENCE {overlap:.0f} mm3 overlap")
     else:
-        print(f"TYRE CLEARANCE: min gap tyre -> fork {tyre.distance(cad.body):.1f} mm")
+        gap = tyre.distance(cad.body)
+        print(f"TYRE CLEARANCE: min gap tyre -> fork {gap:.1f} mm")
+        if "add_stat" in globals():
+            add_stat("Tyre clearance (min gap)", round(gap, 1), "mm")
     show_object(tyre, name="tyre_section", options={"color": COLOURS["tyre_section"], "alpha": 0.35})
 
 
