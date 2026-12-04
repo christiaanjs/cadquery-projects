@@ -64,6 +64,8 @@ disc:
 
 wheel:
   rolling_radius: 358      # ASSUMPTION: 700c x 55 rolling radius, for the disc brake torque
+  bead_seat_diameter: 622  # 700c / ISO 622 rim bead seat (tyre section only, for the clearance view)
+  tyre_section_half_angle_deg: 40   # ASSUMPTION: angular half-extent of the tyre arc drawn over the crown
 
 haz:
   width: 10                # +/- this distance either side of every weld line

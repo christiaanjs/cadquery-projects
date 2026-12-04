@@ -263,6 +263,7 @@ def write_msh(mesh: Mesh, path):
             pg = gmsh.model.addPhysicalGroup(2, [ent])
             gmsh.model.setPhysicalName(2, pg, name)
             k += 1
+        gmsh.model.mesh.reclassifyNodes()  # nodes were added to one entity; assign them to their own
         gmsh.option.setNumber("Mesh.MshFileVersion", 4.1)
         gmsh.option.setNumber("Mesh.SaveAll", 0)
         gmsh.write(str(path))

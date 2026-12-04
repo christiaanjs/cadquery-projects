@@ -265,6 +265,25 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
     return ForkCAD(P, L, body, parts, welds, vol, notes)
 
 
+def build_tyre(P, L: Layout) -> cq.Shape:
+    """Section of the tyre over the crown, for the clearance check only.
+
+    A torus segment (circular section, diameter = tyre width, so tyre height = width: ASSUMPTION)
+    centred above the wheel centre.  It is NOT part of ``ForkCAD.parts``/``body``, so meshing, FEA and
+    the weld/HAZ bookkeeping never see it.
+    """
+    w, g = P.wheel, P.geometry
+    r_t = g.tyre_width / 2
+    R = w.bead_seat_diameter / 2 + r_t
+    half = w.tyre_section_half_angle_deg
+    c = cq.Vector(float(L.A[0]), 0.0, float(L.A[2]))
+    seg = (cq.Workplane("XY").center(R, 0).circle(r_t)
+           .revolve(2 * half, (-R, 0, 0), (-R, 1, 0)).val())
+    # the revolve sweeps from +X towards -Z by 2*half; rotate it about +Y so it is centred on +Z (wheel top)
+    seg = seg.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -(90 + half))
+    return seg.translate(c)
+
+
 def export_step(cad: ForkCAD, path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     cq.exporters.export(cq.Workplane(obj=cad.body), str(path))

@@ -70,3 +70,18 @@ def test_mass_is_reported(cad):
     m = cad.mass_kg(load_materials().ti_cwsr.density)
     assert 0.5 < m < 1.6  # sanity band only
     assert np.isfinite(m)
+
+
+def test_tyre_section_is_outside_fea_body_and_placed_over_crown():
+    from forkfea.cad import build_tyre
+
+    P = load_params({"variant": "unicrown"})
+    cad = build_fork(P)
+    tyre = build_tyre(P, cad.L)
+    assert "tyre_section" not in cad.parts
+    bb = tyre.BoundingBox()
+    # arc is centred on the wheel's x, top of tyre = axle height + bead seat radius + tyre width
+    assert (bb.xmin + bb.xmax) / 2 == pytest.approx(P.geometry.offset, abs=1.0)
+    top = -P.geometry.axle_to_crown + P.wheel.bead_seat_diameter / 2 + P.geometry.tyre_width
+    assert bb.zmax == pytest.approx(top, abs=0.5)
+    assert bb.ymax - bb.ymin == pytest.approx(P.geometry.tyre_width, abs=0.1)

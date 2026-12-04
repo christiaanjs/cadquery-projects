@@ -6,3 +6,11 @@ CalculiX FEA pipeline, assumptions and report are described in `fork/README.md`.
 
 Variants here are the sweep matrix: crowned x blade wall {1.2, 1.4} and unicrown x wall x bend radius {90, 110, 130}.
 The FEA loads are placeholders (not the ISO 4210-6 values); see the fork README.
+
+## Tyre clearance view
+
+Each variant also shows a `tyre_section` part: a 700c x 55 tyre arc (bead seat 622 mm, circular
+section of diameter = tyre width, 80 degrees of arc centred on the top of the wheel) placed over the
+crown. It is a viewer/clearance aid only: it is built by `build_tyre` and is not in the fork body, so
+meshing and FEA never see it. `cqp build` prints either the minimum gap or the overlap volume
+(`TYRE CLEARANCE: ...`). The section shape and arc extent are ASSUMPTIONS in `fork/params.yaml`.

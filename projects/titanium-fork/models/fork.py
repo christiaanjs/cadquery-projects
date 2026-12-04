@@ -4,7 +4,7 @@ All dimensions live in fork/params.yaml; only the three knobs below are exposed 
 site can publish variants.  Frame: steerer axis = +Z, origin at the crown-race seat plane,
 +X forward, left blade (disc tab) = +Y.  Units: mm.  See fork/README.md for the FEA pipeline.
 """
-from forkfea.cad import build_fork
+from forkfea.cad import build_fork, build_tyre
 from forkfea.params import load_materials, load_params
 
 PARAMS = {"variant": "unicrown", "blade_wall": 1.4, "bend_radius": 110.0}
@@ -12,7 +12,7 @@ PARAMS = {"variant": "unicrown", "blade_wall": 1.4, "bend_radius": 110.0}
 COLOURS = {
     "steerer": "#9aa3ad", "blade_L": "#b7bcc4", "blade_R": "#b7bcc4", "dropout_L": "#6b7782",
     "dropout_R": "#6b7782", "tab": "#c9893b", "crown": "#8b95a1", "plate": "#d6a24a",
-    "race_ring": "#7a8591",
+    "race_ring": "#7a8591", "tyre_section": "#2b2b2b",
 }
 
 
@@ -25,6 +25,14 @@ def build(variant, blade_wall, bend_radius):
     print(f"weld lines (HAZ +/-{P.haz.width:g} mm): {', '.join(cad.welds)}")
     for name, shape in cad.parts.items():
         show_object(shape, name=name, options={"color": COLOURS.get(name, "#9aa3ad")})
+    # Tyre section over the crown: clearance view only, never part of the FEA body/mesh.
+    tyre = build_tyre(P, cad.L)
+    overlap = tyre.intersect(cad.body).Volume()
+    if overlap > 1e-3:
+        print(f"TYRE CLEARANCE: INTERFERENCE, tyre section overlaps the fork by {overlap:.0f} mm3")
+    else:
+        print(f"TYRE CLEARANCE: min gap tyre -> fork {tyre.distance(cad.body):.1f} mm")
+    show_object(tyre, name="tyre_section", options={"color": COLOURS["tyre_section"], "alpha": 0.35})
 
 
 build(**PARAMS)
