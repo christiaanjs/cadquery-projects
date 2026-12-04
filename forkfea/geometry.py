@@ -115,7 +115,7 @@ def make_layout(P) -> Layout:
         if not -1 < cb < 1:
             raise ValueError("bend radius too small for the blade spacing")
         beta = np.arccos(cb)
-        z_apex = -R_bo / np.sin(beta)  # top of the mitre ellipse sits on the seat plane z = 0
+        z_apex = -(R_bo / np.sin(beta) + P.unicrown.blade_top_margin)  # top of the blade end just below z = 0
         alpha = np.arctan2(g.offset, z_apex - z_ax)
         d0 = np.array([-np.sin(alpha), 0.0, np.cos(alpha)])
         A = np.array([g.offset, y_b, z_ax])

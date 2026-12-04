@@ -52,6 +52,8 @@ unicrown:
   bend_radius: 110         # centreline radius of the blade bend
   head_od: 50              # central Ø50 crown head round the steerer that the blade arches weld into (drawing: Ø50)
   head_height: 50          # ASSUMPTION: head height below the seat plane = steerer insertion (drawing: 46; 50 so R130 blade ends fit)
+  head_wall: 2.0           # ASSUMPTION: shell thickness of the hollow head (sides, top cap, tyre-clearance bottom); 0 = solid
+  blade_top_margin: 1.0    # blade end's highest point sits this far below the seat plane (a tangent contact with the head top face breaks the booleans)
   head_inset: 7            # ASSUMPTION: blade centreline ends this far inside the head surface (tube end buried in the head)
   solid_end_margin: 3      # ASSUMPTION: bore stops where the blade clears the steerer by this much
 

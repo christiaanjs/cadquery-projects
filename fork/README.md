@@ -67,10 +67,11 @@ Any parameter can be overridden: `--set haz.width=8 --set unicrown.head_od=46`. 
 * Blade centre-line spacing is `blades.centre_spacing` if set, else `max(tyre needs, hub needs)`: tyre half-width + clearance + blade radius, or hub half-width + 3 mm.
 * `crowned`: machined crown = steerer boss + two blade bosses + a solid bridge, sockets run the full crown height,
   integral crown-race seat boss on top. `unicrown`: blades bend inward (centre-line radius `bend_radius`, angle derived
-  from the radius so the centre-line reaches `head_od/2 - head_inset` from the axis) and are **welded into a solid
-  central head** (`head_od` x `head_height`, steerer through it) that carries the Ø30 race-seat spigot on top (as in the
-  manufacturer drawing). The blade bore stops where the tube clears the steerer, so the blade end is solid. A solid
-  head is an assumption: it adds roughly 0.35 kg over a thin-walled head and makes the unicrown heavier than it would be.
+  from the radius so the centre-line reaches `head_od/2 - head_inset` from the axis) and are **welded into a hollow
+  central head** (`head_od` x `head_height`, wall `unicrown.head_wall`, steerer through it) that carries the Ø30 race-seat
+  spigot on top (as in the manufacturer drawing). The head's underside is cut by a circular tyre-clearance envelope (a torus
+  around the wheel centre of tube radius tyre half-width + `tyre_clearance`), so the bottom is an arch over the tyre. The
+  blade bore stops where the tube clears the steerer. The 2.0 mm head wall is an ASSUMPTION.
 * Wall thinning: the bore of each unicrown bend is offset toward the outside of the bend by `factor * wall`, so the outer
   wall is `(1 - factor) * wall`.
 * Dropouts (`dropout.style`): `forged` (default) = funnel flaring to Ø`top_diameter` at the weld plane (the blade butts on
@@ -143,6 +144,6 @@ HAZ 10 mm, 12 % thinning, materials) are unchanged.
 (722 OD, 71.4 clearance circle), unicrown R100 into a Ø50 x 46 head with a Ø30 x 10 race-seat spigot, forged dropouts
 (Ø38 top, Ø34.9 boss, Ø12.1 axle), 300 mm of steerer above the seat plane. Interpretations to confirm: R100 is taken as
 the blade **centre-line** radius; the blade spacing (136.2 centre to centre) is scaled off the picture; the Ø50 head is
-modelled solid. Drawing features **not modelled**: flat-mount hole pattern and the 7.5 deg tab angle, mid-blade and
+modelled hollow with a 2.0 mm wall (assumed) and a circular tyre-clearance cut underneath. Drawing features **not modelled**: flat-mount hole pattern and the 7.5 deg tab angle, mid-blade and
 R5/R80 eyelets, the Ø6.3 cable hole, M12x1.5 thread detail. Viewer variant `drawing`; FEA: `python -m forkfea run
 --preset drawing` (not yet run for the new geometry).

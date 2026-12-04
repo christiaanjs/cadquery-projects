@@ -25,6 +25,7 @@ unicrown:
   bend_radius: 100         # INTERPRETED: drawing R100 taken as the blade centreline radius
   head_od: 50              # drawing
   head_height: 46          # drawing
+  head_wall: 2.0           # ASSUMPTION: sensible wall for the hollow head (drawing annotation '1.6' not understood)
 race_seat:
   od: 30                   # drawing
   height: 10               # drawing

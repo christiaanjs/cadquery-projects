@@ -80,12 +80,18 @@ def _dropout_body(L: Layout, A, d0):
         return cyl(A - dp.below_axle * d0, d0, L.R_bo, L.s_plug + dp.below_axle)
     if dp.style != "forged":
         raise ValueError(f"dropout.style must be 'forged' or 'plug', not {dp.style!r}")
-    # forged: round boss round the axle (sphere), funnel flaring to the weld land (top_diameter) where the
-    # blade butts on; the weld line is the blade OD circle on the flat top face.
+    # forged: funnel flaring to the weld land (top_diameter) where the blade butts on (weld line = blade-OD
+    # circle on the flat top face), over a round boss of boss_diameter whose axis is the axle (side view: a circle
+    # round the axle). The boss is a cylinder, not a sphere: sphere poles/seams upset the mesher.
     r_boss, r_top = dp.boss_diameter / 2, dp.top_diameter / 2
-    cone = cq.Solid.makeCone(r_boss, r_top, L.s_plug, V(A), V(d0))
-    ball = cq.Solid.makeSphere(r_boss, V(A), V(d0), -90, 90, 360)
-    return fuse(cone, ball)
+    # the cone starts a little inside the boss radius so cone and boss meet at a real angle (tangent surfaces
+    # make sliver tets that break the high-order mesh optimiser)
+    cone = cq.Solid.makeCone(r_boss - 2.0, r_top, L.s_plug, V(A), V(d0))
+    sign = 1 if A[1] > 0 else -1
+    y_in = L.P.geometry.hub_width / 2 - 1.0
+    y_out = abs(A[1]) + r_boss
+    boss = cyl([A[0], sign * y_in, A[2]], sign * Y, r_boss, y_out - y_in)
+    return fuse(cone, boss)
 
 
 def _blade(L: Layout, sign: int):
@@ -144,10 +150,32 @@ def _crowned(L: Layout):
     return crown
 
 
+def _wheel_torus(P, L: Layout, tube_r: float, half_angle: float = 40.0) -> cq.Shape:
+    """Segment of a torus round the tyre centreline (wheel centre above the axle, axis along Y): the tyre
+    section for ``tube_r = tyre_width / 2``, or the tyre clearance envelope for a larger tube radius."""
+    R = P.wheel.tyre_outer_diameter / 2 - P.geometry.tyre_width / 2
+    seg = (cq.Workplane("XY").center(R, 0).circle(tube_r)
+           .revolve(2 * half_angle, (-R, 0, 0), (-R, 1, 0)).val())
+    # the revolve sweeps from +X towards -Z by 2*half; rotate it about +Y so it is centred on +Z (wheel top)
+    seg = seg.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -(90 + half_angle))
+    return seg.translate(cq.Vector(float(L.A[0]), 0.0, float(L.A[2])))
+
+
+def tyre_clearance_cutter(P, L: Layout, extra: float = 0.0) -> cq.Shape:
+    """Tyre clearance envelope (tyre section radius + ``geometry.tyre_clearance`` + ``extra``)."""
+    return _wheel_torus(P, L, P.geometry.tyre_width / 2 + P.geometry.tyre_clearance + extra)
+
+
 def _unicrown_extras(L: Layout):
     P = L.P
     u, rs = P.unicrown, P.race_seat
-    head = cyl([0, 0, -u.head_height], Z, u.head_od / 2, u.head_height)
+    # hollow head with a circular (tyre-clearance) cut in its bottom: the outer shape is a cylinder minus the
+    # clearance envelope, the cavity is the same shape inset by head_wall
+    head = cyl([0, 0, -u.head_height], Z, u.head_od / 2, u.head_height).cut(tyre_clearance_cutter(P, L))
+    if u.head_wall > 0:
+        cavity = (cyl([0, 0, -u.head_height - 1], Z, u.head_od / 2 - u.head_wall, u.head_height + 1 - u.head_wall)
+                  .cut(tyre_clearance_cutter(P, L, extra=u.head_wall)))
+        head = head.cut(cavity)
     ring = cyl([0, 0, -rs.embed], Z, rs.od / 2, rs.height + rs.embed)  # race-seat spigot on top of the head
     return head, ring
 
@@ -219,6 +247,8 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
     L = L or make_layout(P)
     notes = []
     steer_outer, steer_bore = _steerer(L)
+    if L.variant == "unicrown":  # the steerer end is cut to the same tyre clearance envelope as the head
+        steer_outer = steer_outer.cut(tyre_clearance_cutter(P, L))
     parts: dict[str, cq.Shape] = {"steerer": steer_outer.cut(steer_bore)}
     welds: dict[str, np.ndarray] = {}
     blades, plugs, outers = {}, {}, {}
@@ -256,6 +286,10 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
     for name, a, b in pending:
         welds[name] = edge_welds(body, a, b)
     # drop weld points buried inside the steerer / ring (not exposed)
+    if L.variant == "unicrown" and P.unicrown.head_wall > 0:  # outside saddles only (not the cavity-side seams)
+        for s_ in ("L", "R"):
+            pts = welds[f"blade_{s_}_head"]
+            welds[f"blade_{s_}_head"] = pts[np.hypot(pts[:, 0], pts[:, 1]) >= P.unicrown.head_od / 2 - 0.5]
     for k, pts in list(welds.items()):
         if len(pts) == 0:
             notes.append(f"weld {k}: empty section (dropped)")
@@ -274,20 +308,11 @@ def build_fork(P, L: Layout | None = None) -> ForkCAD:
 def build_tyre(P, L: Layout) -> cq.Shape:
     """Section of the tyre over the crown, for the clearance check only.
 
-    A torus segment (circular section of diameter = tyre width, outer diameter from the drawing)
-    centred above the wheel centre.  It is NOT part of ``ForkCAD.parts``/``body``, so meshing, FEA and
-    the weld/HAZ bookkeeping never see it.
+    A torus segment (circular section of diameter = tyre width, outer diameter from the drawing) centred above
+    the wheel centre. It is NOT part of ``ForkCAD.parts``/``body``, so meshing, FEA and the weld/HAZ bookkeeping
+    never see it.
     """
-    w, g = P.wheel, P.geometry
-    r_t = g.tyre_width / 2
-    R = w.tyre_outer_diameter / 2 - r_t
-    half = w.tyre_section_half_angle_deg
-    c = cq.Vector(float(L.A[0]), 0.0, float(L.A[2]))
-    seg = (cq.Workplane("XY").center(R, 0).circle(r_t)
-           .revolve(2 * half, (-R, 0, 0), (-R, 1, 0)).val())
-    # the revolve sweeps from +X towards -Z by 2*half; rotate it about +Y so it is centred on +Z (wheel top)
-    seg = seg.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -(90 + half))
-    return seg.translate(c)
+    return _wheel_torus(P, L, P.geometry.tyre_width / 2, P.wheel.tyre_section_half_angle_deg)
 
 
 def export_step(cad: ForkCAD, path):
