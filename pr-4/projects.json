@@ -50,6 +50,25 @@
     ]
   },
   {
+    "slug": "steel-twin-plate-fork",
+    "title": "Steel twin-plate fork",
+    "description": "Parametric chromoly disc fork: two laser-cut crown plates, straight raked blades (offset from blade angle), 410 axle-to-crown, 55 offset, 700c x 55, 12 mm thru-axle, flat mount.",
+    "tags": [
+      "bike",
+      "steel",
+      "fork"
+    ],
+    "thumb": "bevel-cut/fork-iso.svg",
+    "models": [
+      "fork"
+    ],
+    "variants": [
+      "bevel-cut",
+      "plate-4mm",
+      "tyre-45"
+    ]
+  },
+  {
     "slug": "titanium-fork",
     "title": "Titanium fork (crowned / unicrown)",
     "description": "Parametric 3Al-2.5V titanium disc-brake fork, 410 mm axle-to-crown, 55 mm offset, 12x100 thru-axle, 700c x 55. Both crown variants; FEA pipeline in fork/README.md.",
