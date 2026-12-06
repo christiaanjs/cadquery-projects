@@ -1,0 +1,366 @@
+"""Geometry for the steel twin-plate-crown fork (helper module; not built on its own).
+
+Frame (mm): steerer axis = +Z, origin on the steerer axis at the crown-race seat plane (top face of the
+upper crown plate), +X forward, left blade / disc side = +Y.  The axle sits at
+(offset, +-y_axle, -axle_to_crown).  Blades are straight tubes whose axes run from each axle point to the
+crown stack mid-plane, so the fork offset comes from the blade angle, not from a bend.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import cadquery as cq
+import numpy as np
+
+RHO_CHROMOLY = 7850.0  # kg/m3 (4130 / 25CrMo4)
+
+
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def _hull(points):
+    """Convex hull (monotone chain) of 2D points, counter-clockwise."""
+    pts = sorted({(round(float(x), 6), round(float(y), 6)) for x, y in points})
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+@dataclass
+class Layout:
+    """Derived fork geometry (everything the parts and the report share)."""
+
+    p: dict
+    tyre_rc: float = 0.0        # tyre section centre-line radius about the axle
+    depth: float = 0.0          # crown stack depth (seat plane to underside of lower plate)
+    gap: float = 0.0            # clear distance between the plates
+    y_axle: float = 0.0
+    y_crown: float = 0.0
+    x_crown: float = 0.0
+    axle: dict = field(default_factory=dict)   # side (+1/-1) -> np.array
+    d: dict = field(default_factory=dict)      # side -> blade axis unit vector (axle -> crown)
+    ex: dict = field(default_factory=dict)     # side -> blade local x (fore-aft major axis)
+    ey: dict = field(default_factory=dict)
+    s_sh: float = 0.0           # axle -> blade lower end along the blade axis (dropout shoulder)
+    s_top: float = 0.0          # axle -> blade upper end along the blade axis
+    z_top_plate: tuple = (0.0, 0.0)
+    z_bot_plate: tuple = (0.0, 0.0)
+
+    @property
+    def theta(self):  # fore-aft blade angle from the steerer axis, deg
+        d = self.d[1]
+        return math.degrees(math.atan2(-d[0], d[2]))
+
+    @property
+    def splay(self):  # side view of the lateral lean of each blade, deg
+        d = self.d[1]
+        return math.degrees(math.atan2(-d[1], d[2]))
+
+    @property
+    def blade_cut(self):
+        return self.s_top - self.s_sh
+
+    def axis_point(self, side, z):
+        """Point of the blade axis at height z."""
+        s = (z - self.axle[side][2]) / self.d[side][2]
+        return self.axle[side] + s * self.d[side]
+
+    def blade_semi(self, z_local):
+        """Outer semi-axes (major, minor) of the blade at distance z_local from the tip."""
+        p = self.p
+        f = min(max(z_local / p["blade_taper_len"], 0.0), 1.0)
+        tip = p["blade_tip_od"] / 2
+        return tip + (p["blade_major"] / 2 - tip) * f, tip + (p["blade_minor"] / 2 - tip) * f
+
+
+def make_layout(p: dict) -> Layout:
+    L = Layout(p=p)
+    rc = p["tyre_bead_dia"] / 2 + p["tyre_width"] / 2
+    L.tyre_rc = rc
+    t = p["plate_t"]
+    # Deepest crown underside that still clears the tyre by tyre_clearance (checked at the steerer boss front,
+    # which is the part of the lower plate over the tyre).
+    need = rc + p["tyre_width"] / 2 + p["tyre_clearance"]
+    x_front = p["steerer_boss_r"]
+    d_max = p["axle_to_crown"] - math.sqrt(need**2 - (p["offset"] - x_front) ** 2)
+    gap = p["plate_gap"] if p["plate_gap"] is not None else math.floor((d_max - 2 * t) * 2) / 2
+    L.gap = gap
+    L.depth = 2 * t + gap
+    L.z_top_plate = (-t, 0.0)
+    L.z_bot_plate = (-L.depth, -L.depth + t)
+    L.y_axle = p["hub_width"] / 2 + 5.0
+    y_tyre = p["tyre_width"] / 2 + p["tyre_clearance"] + p["blade_minor"] / 2
+    # keep a web of >= 6 mm between the steerer boss and the blade bosses so the plate outline stays one piece
+    y_boss = p["steerer_boss_r"] + p["blade_minor"] / 2 + p["hole_gap"] + p["blade_rim"] + 6.0
+    L.y_crown = p["crown_half_spacing"] if p["crown_half_spacing"] is not None else max(y_tyre, y_boss)
+    L.x_crown = p["blade_x_at_crown"]
+    for s in (1, -1):
+        a = np.array([p["offset"], s * L.y_axle, -p["axle_to_crown"]])
+        c = np.array([L.x_crown, s * L.y_crown, -L.depth / 2])
+        L.axle[s] = a
+        d = _unit(c - a)
+        L.d[s] = d
+        ex = _unit(np.array([1.0, 0, 0]) - d[0] * d)
+        L.ex[s] = ex
+        L.ey[s] = np.cross(d, ex)
+    L.s_sh = p["dropout_neck"]
+    s_plate_top = -L.axle[1][2] / L.d[1][2]
+    L.s_top = s_plate_top + p["blade_top_protrusion"]
+    return L
+
+
+# --------------------------------------------------------------------------------------------------
+# Tubes
+# --------------------------------------------------------------------------------------------------
+
+def steerer(p: dict, L: Layout) -> cq.Workplane:
+    ro = p["steerer_od"] / 2
+    w1, w2 = p["steerer_wall_thick"], p["steerer_wall_thin"]
+    a, b = p["steerer_thick_len"], p["steerer_thick_len"] + p["steerer_taper_len"]
+    n = p["steerer_length"]
+    z0 = -L.depth  # lower end flush with the underside of the lower plate
+    pts = [(ro, z0), (ro, z0 + n), (ro - w2, z0 + n), (ro - w2, z0 + b), (ro - w1, z0 + a), (ro - w1, z0)]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0))
+
+
+def blade_local(p: dict, cut_len: float) -> cq.Workplane:
+    """Butted/tapered blade, local frame: axis +Z, z = 0 at the dropout-end tip, major axis along X."""
+    ta = p["blade_taper_len"]
+    ro_tip = p["blade_tip_od"] / 2
+    a, b = p["blade_major"] / 2, p["blade_minor"] / 2
+    straight = cut_len - ta
+    outer = (cq.Workplane("XY").circle(ro_tip).workplane(offset=ta).ellipse(a, b).loft(ruled=True)
+             .union(cq.Workplane("XY").workplane(offset=ta).ellipse(a, b).extrude(straight)))
+    # Bore: tip bore sized to the dropout plug; wall 1.2 -> 0.9 across the transition, 0.9 along the taper.
+    wt, wk = p["blade_wall_top"], p["blade_wall_taper"]
+    tr = p["blade_wall_transition"]
+    z1 = ta - tr
+    f = z1 / ta
+    a1 = ro_tip + (a - ro_tip) * f - wk
+    b1 = ro_tip + (b - ro_tip) * f - wk
+    r_tip_in = p["plug_dia"] / 2 + p["braze_gap"]
+    inner = (cq.Workplane("XY").circle(r_tip_in).workplane(offset=z1).ellipse(a1, b1)
+             .workplane(offset=tr).ellipse(a - wt, b - wt).loft(ruled=True)
+             .union(cq.Workplane("XY").workplane(offset=ta).ellipse(a - wt, b - wt).extrude(straight + 1)))
+    return outer.cut(inner)
+
+
+def blade(p: dict, L: Layout, side: int) -> cq.Shape:
+    solid = blade_local(p, L.blade_cut).val()
+    plane = cq.Plane(origin=tuple(L.axle[side] + L.s_sh * L.d[side]), xDir=tuple(L.ex[side]),
+                     normal=tuple(L.d[side]))
+    return solid.moved(cq.Location(plane))
+
+
+# --------------------------------------------------------------------------------------------------
+# Dropouts (cast, plug style, thru-axle)
+# --------------------------------------------------------------------------------------------------
+
+def dropout(p: dict, L: Layout, side: int) -> cq.Shape:
+    thick = p["dropout_thick_left"] if side == 1 else p["dropout_thick_right"]
+    hole_d = p["axle_hole_left"] if side == 1 else p["axle_hole_right"]
+    re_ = p["dropout_eye_od"] / 2
+    rt = p["blade_tip_od"] / 2          # web narrows to the blade tip OD at the shoulder
+    s = L.s_sh - 0.3   # small relief: the blade end is square to the true axis, the web to its side-view projection
+    al = math.asin((re_ - rt) / s)
+    ca, sa = math.cos(al), math.sin(al)
+    poly = [(re_ * ca, re_ * sa), (rt, s), (-rt, s), (-re_ * ca, re_ * sa)]
+    y_in = p["hub_width"] / 2                    # inner face of the dropout at the hub
+    y_hi, y_lo = (y_in + thick, y_in) if side == 1 else (-y_in, -y_in - thick)
+    # web centred halfway between the blade axis at the axle and at the shoulder (the blades splay a little)
+    yc = 0.5 * (L.axle[side][1] + (L.axle[side] + L.s_sh * L.d[side])[1])
+    wt = p["dropout_web_t"]
+
+    def prism(wp_fn, ya, yb):
+        hi, lo = max(ya, yb), min(ya, yb)
+        return wp_fn(cq.Workplane("XZ", origin=(0, hi, 0))).extrude(hi - lo)
+
+    # thick eye boss (full 10 / 14 mm) + thinner web narrowing to the blade tip OD + round neck into the plug
+    boss = prism(lambda w: w.circle(re_), y_lo, y_hi)
+    web = prism(lambda w: w.polyline(poly).close(), yc - wt / 2, yc + wt / 2)
+    body = boss.union(web)
+    body = body.cut(prism(lambda w: w.circle(hole_d / 2), y_lo - 1, y_hi + 1))
+    psi = math.degrees(math.atan2(L.d[side][0], L.d[side][2]))
+    # y is already set by the faces above, so only x/z are translated
+    web = body.val().rotate((0, 0, 0), (0, 1, 0), psi).translate((float(L.axle[side][0]), 0.0, float(L.axle[side][2])))
+    pnt = L.axle[side] + (L.s_sh - 1.0) * L.d[side]
+    plug = cq.Solid.makeCylinder(p["plug_dia"] / 2, p["plug_len"] + 1.0, cq.Vector(*pnt), cq.Vector(*L.d[side]))
+    neck_p = L.axle[side] + (L.s_sh - 8.0) * L.d[side]       # round collar into the plug, on the true blade axis
+    neck = cq.Solid.makeCylinder(rt, 7.95, cq.Vector(*neck_p), cq.Vector(*L.d[side]))
+    return cq.Workplane().add(web).union(cq.Workplane().add(plug)).union(cq.Workplane().add(neck)).val()
+
+
+# --------------------------------------------------------------------------------------------------
+# Crown plates
+# --------------------------------------------------------------------------------------------------
+
+def _section_pts(p, L, side, z0, grow, n=72):
+    """Boundary of (blade oval grown by `grow`) cut by the horizontal plane z = z0, as 3D points."""
+    a = p["blade_major"] / 2 + grow
+    b = p["blade_minor"] / 2 + grow
+    d, ex, ey, A = L.d[side], L.ex[side], L.ey[side], L.axle[side]
+    pts = []
+    for k in range(n):
+        tau = 2 * math.pi * k / n
+        off = a * math.cos(tau) * ex + b * math.sin(tau) * ey
+        s = (z0 - A[2] - off[2]) / d[2]
+        q = A + s * d + off
+        pts.append((float(q[0]), float(q[1]), float(z0)))
+    return pts
+
+
+def _slanted_pts(p, L, side, s0, grow, n=72):
+    a = p["blade_major"] / 2 + grow
+    b = p["blade_minor"] / 2 + grow
+    d, ex, ey, A = L.d[side], L.ex[side], L.ey[side], L.axle[side]
+    pts = []
+    for k in range(n):
+        tau = 2 * math.pi * k / n
+        q = A + s0 * d + a * math.cos(tau) * ex + b * math.sin(tau) * ey
+        pts.append(tuple(float(v) for v in q))
+    return pts
+
+
+def _loft(pts_a, pts_b):
+    wa = cq.Wire.makePolygon([cq.Vector(*q) for q in pts_a], close=True)
+    wb = cq.Wire.makePolygon([cq.Vector(*q) for q in pts_b], close=True)
+    return cq.Solid.makeLoft([wa, wb], True)
+
+
+def plate(p: dict, L: Layout, which: str) -> cq.Shape:
+    t = p["plate_t"]
+    z_lo, z_hi = L.z_top_plate if which == "top" else L.z_bot_plate
+    z_mid = (z_lo + z_hi) / 2
+    gap = p["hole_gap"]
+    rim = p["blade_rim"]
+    cen = {s: L.axis_point(s, z_mid) for s in (1, -1)}
+    ra = p["steerer_od"] / 2 + gap
+
+    # Outline: steerer boss + blade bosses joined by narrow webs, concave corners radiused.
+    aa = (p["blade_major"] / 2 + gap) / math.cos(math.radians(L.theta)) + t * math.tan(math.radians(abs(L.theta))) / 2
+    bb = p["blade_minor"] / 2 + gap
+    body = cq.Workplane("XY").circle(p["steerer_boss_r"]).extrude(t)
+    for s in (1, -1):
+        cx, cy = float(cen[s][0]), float(cen[s][1])
+        body = body.union(cq.Workplane("XY").center(cx, cy).ellipse(aa + rim, bb + rim).extrude(t))
+        dist = math.hypot(cx, cy)
+        ang = math.degrees(math.atan2(cy, cx))
+        w = p["web_w"]
+        body = body.union(cq.Workplane("XY").center(cx / 2, cy / 2).slot2D(dist + w, w, ang).extrude(t))
+    body = body.edges("|Z").fillet(p["corner_r"])
+    body = body.cut(cq.Workplane("XY").workplane(offset=-1).circle(ra).extrude(t + 2))
+    body = body.translate((0, 0, z_lo))
+
+    # Blade holes: laser-cut square to the plate (section of the tube by the plate faces, lofted) or on a bevel.
+    hole_solids = []
+    for s in (1, -1):
+        if p["hole_cut"] == "vertical":
+            top = _section_pts(p, L, s, z_hi + 0.5, gap)
+            bot = _section_pts(p, L, s, z_lo - 0.5, gap)
+            hole_solids.append(_loft(top, bot))
+        else:
+            s_c = (z_mid - L.axle[s][2]) / L.d[s][2]
+            hl = (t / 2 + 2) / abs(L.d[s][2])
+            hole_solids.append(_loft(_slanted_pts(p, L, s, s_c + hl, gap), _slanted_pts(p, L, s, s_c - hl, gap)))
+    out = body.val()
+    for h in hole_solids:
+        out = out.cut(h)
+    return out
+
+
+# --------------------------------------------------------------------------------------------------
+# Flat-mount tab (left blade)
+# --------------------------------------------------------------------------------------------------
+
+def disc_tab(p: dict, L: Layout):
+    """Flat-mount pad + bracket on the rear of the left blade. Returns (solid, info)."""
+    side = 1
+    al = math.radians(p["fm_line_angle"])
+    w = np.array([math.cos(al), math.sin(al)])           # mount line direction in (x, z), rearward-up
+    n = np.array([math.sin(al), -math.cos(al)])          # pad side (up / forward, towards the blade)
+    A = np.array([L.axle[side][0], L.axle[side][2]])
+    top, b1 = p["fm_face"], p["fm_bolt1"]
+    b2 = b1 + p["fm_spacing"]
+    rim, pt = p["fm_pad_rim"], p["fm_pad_t"]
+    y_r, pw = p["rotor_y"], p["fm_pad_w"]
+
+    def xz(wv, nv):
+        q = A + wv * w + nv * n
+        return (float(q[0]), float(q[1]))
+
+    pad_pts = [xz(b1 - rim, top), xz(b2 + rim, top), xz(b2 + rim, top + pt), xz(b1 - rim, top + pt)]
+    # blade attachment points: where the blade axis is nearest the pad
+    mid = A + 0.5 * (b1 + b2) * w + (top + pt / 2) * n
+    s_m = float((mid[1] - L.axle[side][2]) / L.d[side][2])
+    d_xz = np.array([L.d[side][0], L.d[side][2]])
+    blade_pts = [tuple(float(v) for v in (np.array([L.axle[side][0], L.axle[side][2]]) + (s_m + o) * d_xz))
+                 for o in (-10.0, 10.0)]
+    zl = s_m - L.s_sh
+    y_axis = float(L.axis_point(side, mid[1])[1])
+    y_in = y_axis - L.blade_semi(zl)[1]
+    y_pad_hi = y_r + pw / 2
+    y_br_hi = max(y_in + 1.0, y_pad_hi + 3.0)
+
+    def prism(pts, y0, y1):
+        return cq.Workplane("XZ", origin=(0, y1, 0)).polyline(pts).close().extrude(y1 - y0)
+
+    pad = prism(pad_pts, y_r - pw / 2, y_pad_hi)
+    bracket = prism(_hull(pad_pts + blade_pts), y_pad_hi - 0.01, y_br_hi)
+    tab = pad.union(bracket)
+    for bv in (b1, b2):
+        c = xz(bv, top)
+        tab = tab.cut(cq.Workplane().add(cq.Solid.makeCylinder(
+            p["fm_drill"] / 2, p["fm_hole_depth"], cq.Vector(c[0], y_r, c[1]), cq.Vector(n[0], 0, n[1]))))
+    info = {"face_centre": xz(0.5 * (b1 + b2), top), "y_in": y_in, "pad_xz": pad_pts}
+    return tab.val(), info
+
+
+# --------------------------------------------------------------------------------------------------
+# Tyre
+# --------------------------------------------------------------------------------------------------
+
+def tyre_full(p: dict, L: Layout) -> cq.Shape:
+    return cq.Solid.makeTorus(L.tyre_rc, p["tyre_width"] / 2, cq.Vector(p["offset"], 0, -p["axle_to_crown"]),
+                              cq.Vector(0, 1, 0))
+
+
+def tyre_sector(p: dict, L: Layout, half_deg: float = 28.0) -> cq.Shape:
+    """Display-only arc of the tyre centred over the crown."""
+    zc = -p["axle_to_crown"]
+    ring = (cq.Workplane("YZ", origin=(p["offset"], 0, 0)).center(0, zc + L.tyre_rc)
+            .circle(p["tyre_width"] / 2)
+            .revolve(2 * half_deg, (0, -L.tyre_rc, 0), (1, -L.tyre_rc, 0)))
+    return ring.val().rotate((p["offset"], 0, zc), (p["offset"], 1, zc), -half_deg)
+
+
+def build_all(p: dict):
+    """Return (layout, parts dict name -> shape, extras)."""
+    L = make_layout(p)
+    parts = {
+        "steerer": steerer(p, L).val(),
+        "plate_top": plate(p, L, "top"),
+        "plate_bottom": plate(p, L, "bottom"),
+        "blade_0": blade(p, L, 1),
+        "blade_1": blade(p, L, -1),
+        "dropout_left": dropout(p, L, 1),
+        "dropout_right": dropout(p, L, -1),
+    }
+    tab, tinfo = disc_tab(p, L)
+    parts["flat_mount_tab"] = tab
+    return L, parts, tinfo

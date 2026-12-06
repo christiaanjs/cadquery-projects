@@ -1,0 +1,24 @@
+title = "Steel twin-plate fork"
+description = "Parametric chromoly disc fork: two laser-cut crown plates, straight raked blades (offset from blade angle), 410 axle-to-crown, 55 offset, 700c x 55, 12 mm thru-axle, flat mount."
+units = "mm"
+tags = ["bike", "steel", "fork"]
+views = ["iso", "front", "side", "top"]
+background = "#ffffff"
+
+[[variants]]
+slug = "bevel-cut"
+title = "Bevel-cut blade holes"
+description = "Blade holes cut with a tilted laser head, parallel to the blade axis (tighter fit than square-cut holes)."
+params = { hole_cut = "bevel" }
+
+[[variants]]
+slug = "plate-4mm"
+title = "4 mm plates"
+description = "Thinner crown plates: lighter, deeper gap between the plates for the same tyre clearance."
+params = { plate_t = 4.0 }
+
+[[variants]]
+slug = "tyre-45"
+title = "700c x 45 tyre"
+description = "Smaller tyre: more room under the crown, so the plate stack gets deeper."
+params = { tyre_width = 45.0 }
