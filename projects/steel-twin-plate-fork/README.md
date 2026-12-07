@@ -63,7 +63,15 @@ The `plate-4mm` variant is lighter (about 35 g), and `tyre-45` shows how the cro
 
 ## Variants
 
-`bevel-cut`, `plate-4mm`, `tyre-45` (see `project.toml`).
+`bevel-cut`, `plate-4mm`, `tyre-45` and `32in-tapered` (see `project.toml`).
+
+**`32in-tapered`:** 32 in wheel (686 mm bead seat) with a 62 mm (2.4 in) tyre, 814 mm OD, 65 mm offset, and the tapered steerer
+from drawing TBE-STR-28.6-1.5-39.8-2.4-450: 28.6 OD / 25.4 ID above a 60 mm taper, a welded Ø50 race ring, and 50 mm of Ø39.8 x 2.4
+below it. The 50 mm section runs through both plates and the ring seats on the top plate, so the crown stack is fixed at 50 mm
+(5 + 40 + 5), not sized from the tyre. Axle-to-crown is therefore chosen from the tyre: 462 mm gives 6.7 mm to the tyre against
+the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is left at the drawing's full 450 mm
+(400 mm above the seat plane); cut it to suit. At 462 mm the blade has to be cut to 431 mm, longer than the 420 mm Columbus
+stock, so this variant assumes the same blade section in a 480 mm length. That is an assumption, not a catalogue part.
 
 ## ASSUMPTIONS to check
 

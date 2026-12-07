@@ -16,14 +16,28 @@ PARAMS = {
     # --- tyre: 700c x 55 ------------------------------------------------------------------------
     "tyre_width": 55.0,
     "tyre_bead_dia": 622.0,
+    "tyre_od": None,            # overall diameter; None = bead seat + 2 x width (circular section)
     "tyre_clearance": 6.0,      # radial and lateral gap kept to the tyre (circular section assumed)
     # --- steerer: Columbus SPTZ17320 (28.6, 2.0 -> 1.2), cut from 320 to steerer_length ---------
+    "steerer_style": "straight",  # straight | tapered (see tp_* below)
     "steerer_length": 250.0,
     "steerer_od": 28.6,
     "steerer_wall_thick": 2.0,
     "steerer_thick_len": 65.0,
     "steerer_taper_len": 30.0,
     "steerer_wall_thin": 1.2,
+    # --- tapered steerer: drawing TBE-STR-28.6-1.5-39.8-2.4-450 with its Ø50 race ring ----------
+    "tp_total_len": 450.0,
+    "tp_top_od": 28.6,
+    "tp_top_id": 25.4,
+    "tp_lower_od": 39.8,
+    "tp_lower_wall": 2.4,
+    "tp_lower_len": 50.0,       # large-OD section below the ring, runs through both plates
+    "tp_ring_od": 50.0,
+    "tp_ring_t": 5.0,           # 3 straight + 2 chamfer
+    "tp_ring_chamfer_od": 45.0,
+    "tp_ring_straight": 2.0,    # large-OD tube between the ring and the taper (7 mm in the drawing)
+    "tp_taper_len": 60.0,
     # --- blades: Columbus FBRN16T420DSK002 (28x19 oval -> 14.5 round, 420 stock) ------------------
     "blade_major": 28.0,        # fore-aft
     "blade_minor": 19.0,        # lateral
@@ -119,7 +133,7 @@ def build(**kw):
     }
 
     straight = L.blade_cut - p["blade_taper_len"]
-    steer_above = p["steerer_length"] - L.depth
+    steer_above = (p["tp_total_len"] if p["steerer_style"] == "tapered" else p["steerer_length"]) - L.depth
     stat = add_stat  # noqa: F821 (injected by cqp)
     stat("Material", f"chromoly steel, {p['density']:.0f} kg/m3")
     stat("Fork mass (tubes, plates, dropouts, tab)", round(total), "g")
@@ -134,12 +148,13 @@ def build(**kw):
     stat("Blade angle from steerer axis (fore-aft)", round(L.theta, 2), "deg")
     stat("Blade splay (lateral lean, each)", round(L.splay, 2), "deg")
     stat("Blade centre spacing at axle / crown", f"{2 * L.y_axle:.0f} / {2 * L.y_crown:.0f}", "mm")
-    stat("Blade cut length (from 420 stock)", round(L.blade_cut, 1), "mm" if L.blade_cut <= p["blade_stock_len"]
+    stat(f"Blade cut length (from {p['blade_stock_len']:g} stock)", round(L.blade_cut, 1), "mm" if L.blade_cut <= p["blade_stock_len"]
          else "mm  EXCEEDS STOCK")
     stat("Blade straight oval length above taper", round(straight, 1), "mm")
     stat("Crown stack depth / plate gap", f"{L.depth:.1f} / {L.gap:.1f}", "mm")
     stat("Steerer above seat plane", round(steer_above, 1), "mm")
-    stat("Tyre", f"700c x {p['tyre_width']:g}, OD {p['tyre_bead_dia'] + 2 * p['tyre_width']:g} (circular section)")
+    stat("Steerer", "tapered 28.6 -> 39.8 with Ø50 race ring" if p["steerer_style"] == "tapered" else "straight 28.6")
+    stat("Tyre", f"bead seat {p['tyre_bead_dia']:g} x {p['tyre_width']:g}, OD {2 * L.tyre_rc + p['tyre_width']:g} (circular section)")
     stat("Min gap tyre to fork (CAD)", round(gap, 1), "mm" if gap >= p["tyre_clearance"] - 0.05
          else "mm  BELOW TARGET")
     stat("Plate hole cut", p["hole_cut"])

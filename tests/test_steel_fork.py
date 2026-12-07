@@ -48,3 +48,19 @@ def test_mass_plausible(fork):
     _, p, _, parts = fork
     total = sum(s.Volume() for s in parts.values()) * 1e-9 * p["density"] * 1000
     assert 900 < total < 1300
+
+
+def test_32in_tapered_variant(fork):
+    import cadquery as cq
+
+    _fork, p0, _, _ = fork
+    p = dict(p0, axle_to_crown=462.0, offset=65.0, tyre_bead_dia=686.0, tyre_width=62.0, tyre_od=814.0,
+             steerer_style="tapered", steerer_boss_r=28.0, blade_stock_len=480.0)
+    L, parts, _ = _fork.build_all(p)
+    assert L.depth == pytest.approx(50.0)
+    assert L.blade_cut < p["blade_stock_len"]
+    for a, b in [("steerer", "plate_top"), ("steerer", "plate_bottom"), ("blade_0", "plate_top"),
+                 ("blade_1", "plate_bottom")]:
+        assert parts[a].intersect(parts[b]).Volume() < 0.01, (a, b)
+    gap = _fork.tyre_full(p, L).distance(cq.Compound.makeCompound(list(parts.values())))
+    assert gap >= p["tyre_clearance"] - 0.1

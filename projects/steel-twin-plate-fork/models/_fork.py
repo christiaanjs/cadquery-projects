@@ -91,7 +91,8 @@ class Layout:
 
 def make_layout(p: dict) -> Layout:
     L = Layout(p=p)
-    rc = p["tyre_bead_dia"] / 2 + p["tyre_width"] / 2
+    rc = ((p["tyre_od"] - p["tyre_width"]) / 2 if p.get("tyre_od")
+          else p["tyre_bead_dia"] / 2 + p["tyre_width"] / 2)
     L.tyre_rc = rc
     t = p["plate_t"]
     # Deepest crown underside that still clears the tyre by tyre_clearance (checked at the steerer boss front,
@@ -99,7 +100,11 @@ def make_layout(p: dict) -> Layout:
     need = rc + p["tyre_width"] / 2 + p["tyre_clearance"]
     x_front = p["steerer_boss_r"]
     d_max = p["axle_to_crown"] - math.sqrt(need**2 - (p["offset"] - x_front) ** 2)
-    gap = p["plate_gap"] if p["plate_gap"] is not None else math.floor((d_max - 2 * t) * 2) / 2
+    if p["steerer_style"] == "tapered":
+        # the Ø39.8 section below the race ring runs through both plates: the ring seats on the top plate
+        gap = p["tp_lower_len"] - 2 * t
+    else:
+        gap = p["plate_gap"] if p["plate_gap"] is not None else math.floor((d_max - 2 * t) * 2) / 2
     L.gap = gap
     L.depth = 2 * t + gap
     L.z_top_plate = (-t, 0.0)
@@ -129,14 +134,44 @@ def make_layout(p: dict) -> Layout:
 # Tubes
 # --------------------------------------------------------------------------------------------------
 
+def steerer_seat_od(p: dict) -> float:
+    """OD of the steerer where it passes through the crown plates."""
+    return p["tp_lower_od"] if p["steerer_style"] == "tapered" else p["steerer_od"]
+
+
 def steerer(p: dict, L: Layout) -> cq.Workplane:
+    z0 = -L.depth  # lower end flush with the underside of the lower plate
+    if p["steerer_style"] == "tapered":
+        return _tapered_steerer(p, z0)
     ro = p["steerer_od"] / 2
     w1, w2 = p["steerer_wall_thick"], p["steerer_wall_thin"]
     a, b = p["steerer_thick_len"], p["steerer_thick_len"] + p["steerer_taper_len"]
     n = p["steerer_length"]
-    z0 = -L.depth  # lower end flush with the underside of the lower plate
     pts = [(ro, z0), (ro, z0 + n), (ro - w2, z0 + n), (ro - w2, z0 + b), (ro - w1, z0 + a), (ro - w1, z0)]
     return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0))
+
+
+def _tapered_steerer(p: dict, z0: float) -> cq.Workplane:
+    """1-1/8 top, 39.8 bottom (drawing TBE-STR-28.6-1.5-39.8-2.4-450) with the welded race ring.
+
+    From the lower end: lower_len of the large OD, the race ring (3 + 2 chamfer), a short straight to 7 mm,
+    the taper, then the 28.6 tube up to the total length.
+    """
+    ro_t, ri_t = p["tp_top_od"] / 2, p["tp_top_id"] / 2
+    ro_b = p["tp_lower_od"] / 2
+    ri_b = ro_b - p["tp_lower_wall"]
+    z_ring = z0 + p["tp_lower_len"]
+    z_t0 = z_ring + p["tp_ring_straight"]        # taper starts
+    z_t1 = z_t0 + p["tp_taper_len"]
+    z_top = z0 + p["tp_total_len"]
+    pts = [(ro_b, z0), (ro_b, z_t0), (ro_t, z_t1), (ro_t, z_top), (ri_t, z_top), (ri_t, z_t1),
+           (ri_b, z_t0), (ri_b, z0)]
+    tube = cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    ro_r, t_r = p["tp_ring_od"] / 2, p["tp_ring_t"]
+    ring_pts = [(ro_b, z_ring), (ro_r, z_ring), (ro_r, z_ring + 3.0), (p["tp_ring_chamfer_od"] / 2, z_ring + t_r),
+                (ro_b, z_ring + t_r)]
+    ring = cq.Workplane("XZ").polyline(ring_pts).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    return tube.union(ring)
 
 
 def blade_local(p: dict, cut_len: float) -> cq.Workplane:
@@ -250,7 +285,7 @@ def plate(p: dict, L: Layout, which: str) -> cq.Shape:
     gap = p["hole_gap"]
     rim = p["blade_rim"]
     cen = {s: L.axis_point(s, z_mid) for s in (1, -1)}
-    ra = p["steerer_od"] / 2 + gap
+    ra = steerer_seat_od(p) / 2 + gap
 
     # Outline: steerer boss + blade bosses joined by narrow webs, concave corners radiused.
     aa = (p["blade_major"] / 2 + gap) / math.cos(math.radians(L.theta)) + t * math.tan(math.radians(abs(L.theta))) / 2
