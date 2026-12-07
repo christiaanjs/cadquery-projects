@@ -69,8 +69,10 @@ The `plate-4mm` variant is lighter (about 35 g), and `tyre-45` shows how the cro
 from drawing TBE-STR-28.6-1.5-39.8-2.4-450: 28.6 OD / 25.4 ID above a 60 mm taper, a welded Ø50 race ring, and 50 mm of Ø39.8 x 2.4
 below it. The 50 mm section runs through both plates and the ring seats on the top plate, so the crown stack is fixed at 50 mm
 (5 + 40 + 5), not sized from the tyre. Axle-to-crown is therefore chosen from the tyre: 462 mm gives 6.7 mm to the tyre against
-the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is cut to 200 mm (`tp_total_len`), i.e. 150 mm above the seat plane. At 462 mm the blade has to be cut to 431 mm, longer than the 420 mm Columbus
-stock, so this variant assumes the same blade section in a 480 mm length. That is an assumption, not a catalogue part.
+the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is cut to 200 mm (`tp_total_len`), i.e. 150 mm above the seat plane. At 462 mm the blade is cut to 431 mm.
+This variant uses the round Ø28.6 Columbus FBRL16T520DSK001 blade (520 stock; 220 mm 1.2 wall zone, 40 mm transition, 1.0 wall, 275 mm
+taper + 15 mm tip to Ø18.3, tip bored to 12.1 for the dropout plug) via `blade_profile = "round"`, so the plate holes are round and the
+oval 420 mm blade is not used.
 
 ## Headset context and the crown drum
 

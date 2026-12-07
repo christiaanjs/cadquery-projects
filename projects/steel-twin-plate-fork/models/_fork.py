@@ -86,7 +86,7 @@ class Layout:
     def blade_semi(self, z_local):
         """Outer semi-axes (major, minor) of the blade at distance z_local from the tip."""
         p = self.p
-        if is_unicrown(p):
+        if is_round_blade(p):
             r = _round_r_out(p, z_local)
             return r, r
         f = min(max(z_local / p["blade_taper_len"], 0.0), 1.0)
@@ -96,6 +96,11 @@ class Layout:
 
 def is_unicrown(p: dict) -> bool:
     return p["crown_style"] == "unicrown"
+
+
+def is_round_blade(p: dict) -> bool:
+    """Round butted blade (unicrown always; twin-plate with blade_profile = "round") instead of the oval one."""
+    return is_unicrown(p) or p.get("blade_profile", "oval") == "round"
 
 
 def _round_r_out(p: dict, u: float) -> float:
@@ -339,7 +344,10 @@ def cone(p: dict, L: Layout) -> cq.Shape:
 def blade(p: dict, L: Layout, side: int) -> cq.Shape:
     if is_unicrown(p):
         return _round_blade(p, L, side)
-    solid = blade_local(p, L.blade_cut).val()
+    if is_round_blade(p):
+        solid = _round_straight(p, L.blade_cut).val()
+    else:
+        solid = blade_local(p, L.blade_cut).val()
     plane = cq.Plane(origin=tuple(L.axle[side] + L.s_sh * L.d[side]), xDir=tuple(L.ex[side]),
                      normal=tuple(L.d[side]))
     return solid.moved(cq.Location(plane))

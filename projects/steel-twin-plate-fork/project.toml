@@ -26,8 +26,8 @@ params = { tyre_width = 45.0 }
 [[variants]]
 slug = "32in-tapered"
 title = "32 in wheel x 2.4, tapered steerer"
-description = "686 mm bead seat, 62 mm tyre (814 mm OD), 65 mm offset, 462 mm axle-to-crown, tapered steerer (cut to 200 mm) with race ring. Needs a longer blade than the 420 mm stock."
-params = { axle_to_crown = 462.0, offset = 65.0, tyre_bead_dia = 686.0, tyre_width = 62.0, tyre_od = 814.0, steerer_style = "tapered", tp_total_len = 200.0, steerer_boss_r = 28.0, blade_stock_len = 480.0 }
+description = "686 mm bead seat, 62 mm tyre (814 mm OD), 65 mm offset, 462 mm axle-to-crown, tapered steerer (cut to 200 mm) with race ring. Round Ø28.6 Columbus FBRL16T520DSK001 blades (520 stock)."
+params = { axle_to_crown = 462.0, offset = 65.0, tyre_bead_dia = 686.0, tyre_width = 62.0, tyre_od = 814.0, steerer_style = "tapered", tp_total_len = 200.0, steerer_boss_r = 28.0, blade_profile = "round", blade_round_od = 28.6, blade_major = 28.6, blade_minor = 28.6, blade_tip_od = 18.3, blade_tip_straight = 15.0, blade_tip_bore = 12.1, blade_taper_len = 275.0, blade_stock_len = 520.0, blade_wall_top = 1.2, blade_wall_taper = 1.0, blade_wall_transition = 40.0, blade_wall_top_len = 220.0 }
 
 [[variants]]
 slug = "crown-drum"

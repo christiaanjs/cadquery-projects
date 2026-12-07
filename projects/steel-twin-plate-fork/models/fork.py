@@ -60,6 +60,7 @@ PARAMS = {
     "uni_cap_t": 3.0,           # flange on top of the cone (crown race seat)
     "uni_head_h_max": 60.0,
     # --- round blades for the unicrown (None = the oval plate-crown blade below) -------------------
+    "blade_profile": "oval",    # twin-plate blades: "oval" (default) or "round" (uses the blade_round_od / blade_tip_* / blade_wall_top_len set)
     "blade_round_od": None,     # thick-end OD (25.4 or 28.6)
     "blade_tip_straight": 0.0,  # straight tip length before the taper starts
     "blade_tip_bore": None,     # bore of the tip insert zone (None = tip OD minus the thin wall)
@@ -229,10 +230,10 @@ def build(**kw):
         stat("Straight leg: tip to start of bend", round(u["a_t"] - L.s_sh, 1), "mm")
         stat("Head cone", f"OD {p['uni_cone_od_top']:g} top / {p['uni_cone_od_bottom']:g} bottom, {L.depth:g} mm tall, {p['uni_wall']:g} wall")
     else:
-        straight = L.blade_cut - p["blade_taper_len"]
+        straight = L.blade_cut - p["blade_taper_len"] - p["blade_tip_straight"]
         stat(f"Blade cut length (from {p['blade_stock_len']:g} stock)", round(L.blade_cut, 1),
              "mm" if L.blade_cut <= p["blade_stock_len"] else "mm  EXCEEDS STOCK")
-        stat("Blade straight oval length above taper", round(straight, 1), "mm")
+        stat("Blade straight length above taper", round(straight, 1), "mm")
         stat("Blade centre spacing at axle / crown", f"{2 * L.y_axle:.0f} / {2 * L.y_crown:.0f}", "mm")
         stat("Crown stack depth / plate gap", f"{L.depth:.1f} / {L.gap:.1f}", "mm")
     stat("Steerer above seat plane", round(steer_above, 1), "mm")
