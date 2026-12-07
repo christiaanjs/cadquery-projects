@@ -111,9 +111,10 @@ mid-height of the head; the ends are coped by the steerer and cut through the co
 | | `uni-700c` | `uni-32in` |
 |---|---|---|
 | Blade | Columbus FBRN16U410DSK002, Ø25.4 -> Ø14, 465 stock | Columbus FBRL16U440DSK001, Ø28.6 -> Ø18.3 (+15 straight tip), 520 stock |
-| Steerer | straight 250 | tapered, cut to 200 |
-| Head cone | 40 -> 56 OD, 1.5 wall, ~38.5 tall | 50 -> 68 OD, 2.0 wall, 50 tall (Ø39.8 length) |
-| Blade length used | ~376 | ~429 |
+| Steerer | straight 250 | tapered, cut to 200; Ø39.8 section shortened to 40 to match the head |
+| Head cone (wide end up) | 46 -> 36 OD, 1.5 wall, 36 tall | 50 -> 44 OD, 2.0 wall, 40 tall |
+| Axle to crown | 410 | 452 (just the 6 mm tyre clearance) |
+| Blade length used | ~380 | ~425 |
 
 Wall zones follow the drawings (1.2 mm top zone, 40 mm transition, then 0.9 / 1.0 mm taper). The crown spacing
 has a 6 mm allowance (`uni_y_extra`) because the bend sweeps toward the tyre; CAD tyre gap is >= 6 mm.

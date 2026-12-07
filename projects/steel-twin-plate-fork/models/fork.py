@@ -52,8 +52,9 @@ PARAMS = {
     "crown_style": "plates",
     "uni_bend_r": 80.0,         # blade bend centreline radius (Columbus drawings: R80)
     "uni_end_straight": 10.0,   # straight run from the end of the bend into the head (drawings: 10)
-    "uni_cone_od_top": 40.0,    # head cone: OD at the seat plane / at its lower edge
-    "uni_cone_od_bottom": 56.0,
+    "uni_cone_od_top": 46.0,    # head cone: OD at the seat plane (wide end) / at its lower edge
+    "uni_cone_od_bottom": 36.0,
+    "uni_head_h": 36.0,         # head height; None = as deep as the tyre allows (capped by uni_head_h_max)
     "uni_y_extra": 6.0,         # extra half-spacing of the blades at the crown (bend sweeps toward the tyre)
     "uni_wall": 1.5,
     "uni_cap_t": 3.0,           # flange on top of the cone (crown race seat)

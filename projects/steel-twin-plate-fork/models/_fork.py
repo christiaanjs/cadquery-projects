@@ -148,10 +148,9 @@ def make_layout(p: dict) -> Layout:
     x_front = p["uni_cone_od_bottom"] / 2 if uni else p["steerer_boss_r"]
     d_max = p["axle_to_crown"] - math.sqrt(need**2 - (p["offset"] - x_front) ** 2)
     if uni:
-        # one conical head: as deep as the tyre allows, or the large-OD length of a tapered steerer
+        # one short conical head, just tall enough to take the bent blade ends
         gap = 0.0
-        L.depth = (p["tp_lower_len"] if p["steerer_style"] == "tapered"
-                   else min(math.floor(d_max * 2) / 2, p["uni_head_h_max"]))
+        L.depth = p["uni_head_h"] if p["uni_head_h"] else min(math.floor(d_max * 2) / 2, p["uni_head_h_max"])
     elif p["steerer_style"] == "tapered":
         # the Ø39.8 section below the race ring runs through both plates: the ring seats on the top plate
         gap = p["tp_lower_len"] - 2 * t
