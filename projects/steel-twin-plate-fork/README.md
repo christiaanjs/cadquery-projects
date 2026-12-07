@@ -113,7 +113,7 @@ mid-height of the head; the ends are coped by the steerer and cut through the co
 | Blade | Columbus FBRN16U410DSK002, Ø25.4 -> Ø14, 465 stock | Columbus FBRL16U440DSK001, Ø28.6 -> Ø18.3 (+15 straight tip), 520 stock |
 | Steerer | straight 250 | tapered, cut to 200; Ø39.8 section shortened to 40 to match the head |
 | Head cone (wide end up) | 46 -> 36 OD, 1.5 wall, 36 tall | 50 -> 44 OD, 2.0 wall, 40 tall |
-| Axle to crown | 410 | 452 (just the 6 mm tyre clearance) |
+| Axle to crown | 410 | 451 (just the 6 mm tyre clearance) |
 | Blade length used | ~380 | ~425 |
 
 Wall zones follow the drawings (1.2 mm top zone, 40 mm transition, then 0.9 / 1.0 mm taper). The crown spacing

@@ -180,15 +180,21 @@ def make_layout(p: dict) -> Layout:
         L.ey[s] = np.cross(d, ex)
     L.s_sh = p["dropout_neck"]
     if uni:
-        q = np.array([0.0, 0.0, -L.depth / 2])           # blade centrelines run into the head on the steerer axis
-        for s in (1, -1):
-            v = q - L.axle[s]
-            a_q = float(v @ L.d[s])
-            ev = v - a_q * L.d[s]
-            b_q = float(np.linalg.norm(ev))
-            alpha, l_end = _solve_bend(p["uni_bend_r"], p["uni_end_straight"], b_q)
-            a_t = a_q - p["uni_bend_r"] * math.sin(alpha) - l_end * math.cos(alpha)
-            L.uni[s] = dict(e=ev / b_q, alpha=alpha, l_end=l_end, a_t=a_t, a_q=a_q, b_q=b_q)
+        rs = steerer_seat_od(p) / 2
+        zq = -L.depth / 2
+        for _ in range(6):
+            q = np.array([0.0, 0.0, zq])
+            for s in (1, -1):
+                v = q - L.axle[s]
+                a_q = float(v @ L.d[s])
+                ev = v - a_q * L.d[s]
+                b_q = float(np.linalg.norm(ev))
+                alpha, l_end = _solve_bend(p["uni_bend_r"], p["uni_end_straight"], b_q)
+                a_t = a_q - p["uni_bend_r"] * math.sin(alpha) - l_end * math.cos(alpha)
+                L.uni[s] = dict(e=ev / b_q, alpha=alpha, l_end=l_end, a_t=a_t, a_q=a_q, b_q=b_q)
+            # the blade centreline climbs toward the axis at (90 deg - alpha) above horizontal: aim it so it is
+            # mid-height of the head where it meets the steerer surface, not where it would reach the axis
+            zq = -L.depth / 2 + rs * math.tan(math.pi / 2 - L.uni[1]["alpha"])
         return L
     s_plate_top = -L.axle[1][2] / L.d[1][2]
     L.s_top = s_plate_top + p["blade_top_protrusion"]
