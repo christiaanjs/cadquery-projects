@@ -102,6 +102,24 @@ What it does structurally (from section properties, not FEA):
 The plate boss is R21, so the drum's top diameter is limited to about 42 mm. Not modelled: crown race, bearings, or the clearance between
 the cup and the head tube's own wall.
 
+## Unicrown variants (`uni-700c`, `uni-32in`)
+
+Instead of two plates, round butted blades are bent (R80) and run into a conical steel head that wraps the
+steerer, like the crown drum but carrying the blades. The blade centrelines meet on the steerer axis at the
+mid-height of the head; the ends are coped by the steerer and cut through the cone wall.
+
+| | `uni-700c` | `uni-32in` |
+|---|---|---|
+| Blade | Columbus FBRN16U410DSK002, Ø25.4 -> Ø14, 465 stock | Columbus FBRL16U440DSK001, Ø28.6 -> Ø18.3 (+15 straight tip), 520 stock |
+| Steerer | straight 250 | tapered, cut to 200 |
+| Head cone | 40 -> 56 OD, 1.5 wall, ~38.5 tall | 50 -> 68 OD, 2.0 wall, 50 tall (Ø39.8 length) |
+| Blade length used | ~376 | ~429 |
+
+Wall zones follow the drawings (1.2 mm top zone, 40 mm transition, then 0.9 / 1.0 mm taper). The crown spacing
+has a 6 mm allowance (`uni_y_extra`) because the bend sweeps toward the tyre; CAD tyre gap is >= 6 mm.
+Assumptions: the blade bend plane contains the steerer axis point; the cone is open at the bottom; the
+blade B tip (Ø18.3, bore 12.1) takes the 11.7 mm dropout plug; blade stock is cut to length from the tip end.
+
 ## ASSUMPTIONS to check
 
 - Dropout geometry is a guess from the photo: eye OD 28, web 8 mm, neck length 38 mm from axle to blade end, plug 22 mm long, no

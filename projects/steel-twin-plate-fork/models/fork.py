@@ -5,8 +5,18 @@ driven by PARAMS: axle-to-crown, offset, tyre size/clearance, tubing spec.  Unit
 origin at the crown-race seat (top of the upper plate), +X forward, left (disc side) = +Y.  See README.md.
 """
 
+import math
+
 import cadquery as cq
-from _fork import RHO_CHROMOLY, build_all, headset, tyre_full, tyre_sector
+from _fork import (
+    RHO_CHROMOLY,
+    build_all,
+    headset,
+    is_unicrown,
+    round_blade_length,
+    tyre_full,
+    tyre_sector,
+)
 
 PARAMS = {
     # --- fork geometry ---------------------------------------------------------------------------
@@ -38,6 +48,21 @@ PARAMS = {
     "tp_ring_chamfer_od": 45.0,
     "tp_ring_straight": 2.0,    # large-OD tube between the ring and the taper (7 mm in the drawing)
     "tp_taper_len": 60.0,
+    # --- crown style: plates (twin plate) | unicrown (bent round blades into a conical head) -------
+    "crown_style": "plates",
+    "uni_bend_r": 80.0,         # blade bend centreline radius (Columbus drawings: R80)
+    "uni_end_straight": 10.0,   # straight run from the end of the bend into the head (drawings: 10)
+    "uni_cone_od_top": 40.0,    # head cone: OD at the seat plane / at its lower edge
+    "uni_cone_od_bottom": 56.0,
+    "uni_y_extra": 6.0,         # extra half-spacing of the blades at the crown (bend sweeps toward the tyre)
+    "uni_wall": 1.5,
+    "uni_cap_t": 3.0,           # flange on top of the cone (crown race seat)
+    "uni_head_h_max": 60.0,
+    # --- round blades for the unicrown (None = the oval plate-crown blade below) -------------------
+    "blade_round_od": None,     # thick-end OD (25.4 or 28.6)
+    "blade_tip_straight": 0.0,  # straight tip length before the taper starts
+    "blade_tip_bore": None,     # bore of the tip insert zone (None = tip OD minus the thin wall)
+    "blade_wall_top_len": 200.0,   # thick-wall zone length, measured from the top of the stock
     # --- blades: Columbus FBRN16T420DSK002 (28x19 oval -> 14.5 round, 420 stock) ------------------
     "blade_major": 28.0,        # fore-aft
     "blade_minor": 19.0,        # lateral
@@ -104,7 +129,7 @@ PARAMS = {
 
 COLOURS = {
     "steerer": "#9aa3ad", "plate_top": "#c9893b", "plate_bottom": "#c9893b", "blade_0": "#b7bcc4",
-    "blade_1": "#b7bcc4", "dropout_left": "#6b7782", "dropout_right": "#6b7782", "flat_mount_tab": "#d6a24a", "crown_drum": "#7fa6c9",
+    "blade_1": "#b7bcc4", "dropout_left": "#6b7782", "dropout_right": "#6b7782", "flat_mount_tab": "#d6a24a", "crown_drum": "#7fa6c9", "crown_cone": "#c9893b",
 }
 
 
@@ -139,32 +164,46 @@ def build(**kw):
     def ov(a, b):
         return parts[a].intersect(parts[b]).Volume()
 
-    overlaps = {
-        "steerer/plates": ov("steerer", "plate_top") + ov("steerer", "plate_bottom"),
-        "blades/plates": sum(ov(b, pl) for b in ("blade_0", "blade_1") for pl in ("plate_top", "plate_bottom")),
-        "plug/blade": ov("dropout_left", "blade_0") + ov("dropout_right", "blade_1"),
-    }
+    uni = is_unicrown(p)
+    if uni:
+        overlaps = {
+            "steerer/cone": ov("steerer", "crown_cone"),
+            "blades/cone": sum(ov(b, "crown_cone") for b in ("blade_0", "blade_1")),
+            "blades/steerer": sum(ov(b, "steerer") for b in ("blade_0", "blade_1")),
+            "plug/blade": ov("dropout_left", "blade_0") + ov("dropout_right", "blade_1"),
+        }
+    else:
+        overlaps = {
+            "steerer/plates": ov("steerer", "plate_top") + ov("steerer", "plate_bottom"),
+            "blades/plates": sum(ov(b, pl) for b in ("blade_0", "blade_1") for pl in ("plate_top", "plate_bottom")),
+            "plug/blade": ov("dropout_left", "blade_0") + ov("dropout_right", "blade_1"),
+        }
 
     total = sum(masses.values())
     grp = {
         "Steerer": masses["steerer"],
         "Blades (pair)": masses["blade_0"] + masses["blade_1"],
         "Dropouts (pair)": masses["dropout_left"] + masses["dropout_right"],
-        "Crown plates (pair)": masses["plate_top"] + masses["plate_bottom"],
-        "Flat-mount tab": masses["flat_mount_tab"],
     }
+    if uni:
+        grp["Crown cone"] = masses["crown_cone"]
+    else:
+        grp["Crown plates (pair)"] = masses["plate_top"] + masses["plate_bottom"]
+    grp["Flat-mount tab"] = masses["flat_mount_tab"]
     if "crown_drum" in masses:
         grp["Crown drum"] = masses["crown_drum"]
 
-    straight = L.blade_cut - p["blade_taper_len"]
     steer_above = (p["tp_total_len"] if p["steerer_style"] == "tapered" else p["steerer_length"]) - L.depth
     stat = add_stat  # noqa: F821 (injected by cqp)
     stat("Material", f"chromoly steel, {p['density']:.0f} kg/m3")
-    stat("Fork mass (tubes, plates, dropouts, tab)", round(total), "g")
+    stat("Fork mass (tubes, crown, dropouts, tab)", round(total), "g")
     stat("  Steerer", round(grp["Steerer"]), "g")
     stat("  Blades, pair", round(grp["Blades (pair)"]), "g")
     stat("  Dropouts, pair", round(grp["Dropouts (pair)"]), "g" + (" (supplied)" if dp is not None else ""))
-    stat("  Crown plates, pair", round(grp["Crown plates (pair)"]), "g")
+    if uni:
+        stat("  Crown cone", round(grp["Crown cone"]), "g")
+    else:
+        stat("  Crown plates, pair", round(grp["Crown plates (pair)"]), "g")
     stat("  Flat-mount tab", round(grp["Flat-mount tab"]), "g")
     if "crown_drum" in masses:
         stat("  Crown drum", round(masses["crown_drum"]), "g")
@@ -178,24 +217,35 @@ def build(**kw):
     stat("Offset", p["offset"], "mm")
     stat("Blade angle from steerer axis (fore-aft)", round(L.theta, 2), "deg")
     stat("Blade splay (lateral lean, each)", round(L.splay, 2), "deg")
-    stat("Blade centre spacing at axle / crown", f"{2 * L.y_axle:.0f} / {2 * L.y_crown:.0f}", "mm")
-    stat(f"Blade cut length (from {p['blade_stock_len']:g} stock)", round(L.blade_cut, 1), "mm" if L.blade_cut <= p["blade_stock_len"]
-         else "mm  EXCEEDS STOCK")
-    stat("Blade straight oval length above taper", round(straight, 1), "mm")
-    stat("Crown stack depth / plate gap", f"{L.depth:.1f} / {L.gap:.1f}", "mm")
+    if uni:
+        used = round_blade_length(p, L)
+        u = L.uni[1]
+        stat(f"Blade length used (of {p['blade_stock_len']:g} stock)", round(used, 1),
+             "mm" if used <= p["blade_stock_len"] else "mm  EXCEEDS STOCK")
+        stat("Blade section", f"round {p['blade_round_od']:g} -> {p['blade_tip_od']:g}, bend R{p['uni_bend_r']:g}")
+        stat("Bend angle / straight run into the head", f"{math.degrees(u['alpha']):.1f} deg / {u['l_end']:.1f} mm")
+        stat("Straight leg: tip to start of bend", round(u["a_t"] - L.s_sh, 1), "mm")
+        stat("Head cone", f"OD {p['uni_cone_od_top']:g} top / {p['uni_cone_od_bottom']:g} bottom, {L.depth:g} mm tall, {p['uni_wall']:g} wall")
+    else:
+        straight = L.blade_cut - p["blade_taper_len"]
+        stat(f"Blade cut length (from {p['blade_stock_len']:g} stock)", round(L.blade_cut, 1),
+             "mm" if L.blade_cut <= p["blade_stock_len"] else "mm  EXCEEDS STOCK")
+        stat("Blade straight oval length above taper", round(straight, 1), "mm")
+        stat("Blade centre spacing at axle / crown", f"{2 * L.y_axle:.0f} / {2 * L.y_crown:.0f}", "mm")
+        stat("Crown stack depth / plate gap", f"{L.depth:.1f} / {L.gap:.1f}", "mm")
     stat("Steerer above seat plane", round(steer_above, 1), "mm")
     stat("Steerer", "tapered 28.6 -> 39.8 with Ø50 race ring" if p["steerer_style"] == "tapered" else "straight 28.6")
     stat("Tyre", f"bead seat {p['tyre_bead_dia']:g} x {p['tyre_width']:g}, OD {2 * L.tyre_rc + p['tyre_width']:g} (circular section)")
     stat("Min gap tyre to fork (CAD)", round(gap, 1), "mm" if gap >= p["tyre_clearance"] - 0.05
          else "mm  BELOW TARGET")
-    stat("Plate hole cut", p["hole_cut"])
-    stat("Plate web fillets, blade side / steerer side", " | ".join(f"{k}: {a:g} / {b:g}" for k, (a, b) in L.fillets.items()), "mm")
+    if not uni:
+        stat("Plate hole cut", p["hole_cut"])
+        stat("Plate web fillets, blade side / steerer side", " | ".join(f"{k}: {a:g} / {b:g}" for k, (a, b) in L.fillets.items()), "mm")
     stat("Part overlaps (should be 0)", round(sum(overlaps.values()), 2), "mm3")
 
     print(f"mass {total:.0f} g: " + ", ".join(f"{k} {v:.0f}" for k, v in grp.items()))
-    print(f"blade angle {L.theta:.2f} deg, splay {L.splay:.2f} deg, cut length {L.blade_cut:.1f} "
-          f"(stock {p['blade_stock_len']:g}), straight oval {straight:.1f}")
-    print(f"crown depth {L.depth:.1f} (gap {L.gap:.1f}), tyre gap {gap:.2f}, overlaps {overlaps}")
+    print(f"blade angle {L.theta:.2f} deg, splay {L.splay:.2f} deg, crown depth {L.depth:.1f}, tyre gap {gap:.2f}, "
+          f"overlaps {overlaps}")
     return None
 
 

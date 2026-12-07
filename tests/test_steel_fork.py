@@ -64,3 +64,22 @@ def test_32in_tapered_variant(fork):
         assert parts[a].intersect(parts[b]).Volume() < 0.01, (a, b)
     gap = _fork.tyre_full(p, L).distance(cq.Compound.makeCompound(list(parts.values())))
     assert gap >= p["tyre_clearance"] - 0.1
+
+
+def test_unicrown_variants(fork):
+    import tomllib
+
+    import cadquery as cq
+
+    _fork, p0, _, _ = fork
+    variants = {v["slug"]: v["params"] for v in tomllib.loads((MODELS.parent / "project.toml").read_text())["variants"]}
+    for slug in ("uni-700c", "uni-32in"):
+        p = dict(p0, **variants[slug])
+        L, parts, _ = _fork.build_all(p)
+        assert "crown_cone" in parts and "plate_top" not in parts
+        assert _fork.round_blade_length(p, L) < p["blade_stock_len"]
+        for b in ("blade_0", "blade_1"):
+            for other in ("crown_cone", "steerer"):
+                assert parts[b].intersect(parts[other]).Volume() < 1.0
+        gap = _fork.tyre_full(p, L).distance(cq.Compound.makeCompound(list(parts.values())))
+        assert gap >= p["tyre_clearance"] - 0.2

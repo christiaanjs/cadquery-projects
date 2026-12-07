@@ -62,6 +62,7 @@ class Layout:
     z_top_plate: tuple = (0.0, 0.0)
     z_bot_plate: tuple = (0.0, 0.0)
     fillets: dict = field(default_factory=dict)   # plate -> (blade-side, steerer-side) fillet radius used
+    uni: dict = field(default_factory=dict)       # unicrown: side -> bend solution (alpha, l_end, a_T, e, ...)
 
     @property
     def theta(self):  # fore-aft blade angle from the steerer axis, deg
@@ -85,9 +86,53 @@ class Layout:
     def blade_semi(self, z_local):
         """Outer semi-axes (major, minor) of the blade at distance z_local from the tip."""
         p = self.p
+        if is_unicrown(p):
+            r = _round_r_out(p, z_local)
+            return r, r
         f = min(max(z_local / p["blade_taper_len"], 0.0), 1.0)
         tip = p["blade_tip_od"] / 2
         return tip + (p["blade_major"] / 2 - tip) * f, tip + (p["blade_minor"] / 2 - tip) * f
+
+
+def is_unicrown(p: dict) -> bool:
+    return p["crown_style"] == "unicrown"
+
+
+def _round_r_out(p: dict, u: float) -> float:
+    """Outer radius of the round butted blade at distance u from the tip."""
+    r_tip, r_body = p["blade_tip_od"] / 2, p["blade_round_od"] / 2
+    ts, tl = p["blade_tip_straight"], p["blade_taper_len"]
+    if u <= ts:
+        return r_tip
+    if u >= ts + tl:
+        return r_body
+    return r_tip + (r_body - r_tip) * (u - ts) / tl
+
+
+def _round_wall(p: dict, u: float) -> float:
+    """Wall at distance u from the tip: thin, then a transition up to the thick end zone (measured from the stock top)."""
+    u1 = p["blade_stock_len"] - p["blade_wall_top_len"] - p["blade_wall_transition"]
+    u2 = p["blade_stock_len"] - p["blade_wall_top_len"]
+    wk, wt = p["blade_wall_taper"], p["blade_wall_top"]
+    if u <= u1:
+        return wk
+    if u >= u2:
+        return wt
+    return wk + (wt - wk) * (u - u1) / (u2 - u1)
+
+
+def _solve_bend(R: float, l0: float, b_q: float):
+    """Bend angle alpha and end straight l so that R(1-cos a) + l sin a = b_q (l = l0 unless even 90 deg is not enough)."""
+    if b_q >= R + l0:
+        return math.pi / 2, b_q - R
+    lo, hi = 0.0, math.pi / 2
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if R * (1 - math.cos(mid)) + l0 * math.sin(mid) < b_q:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2, l0
 
 
 def make_layout(p: dict) -> Layout:
@@ -99,19 +144,28 @@ def make_layout(p: dict) -> Layout:
     # Deepest crown underside that still clears the tyre by tyre_clearance (checked at the steerer boss front,
     # which is the part of the lower plate over the tyre).
     need = rc + p["tyre_width"] / 2 + p["tyre_clearance"]
-    x_front = p["steerer_boss_r"]
+    uni = is_unicrown(p)
+    x_front = p["uni_cone_od_bottom"] / 2 if uni else p["steerer_boss_r"]
     d_max = p["axle_to_crown"] - math.sqrt(need**2 - (p["offset"] - x_front) ** 2)
-    if p["steerer_style"] == "tapered":
+    if uni:
+        # one conical head: as deep as the tyre allows, or the large-OD length of a tapered steerer
+        gap = 0.0
+        L.depth = (p["tp_lower_len"] if p["steerer_style"] == "tapered"
+                   else min(math.floor(d_max * 2) / 2, p["uni_head_h_max"]))
+    elif p["steerer_style"] == "tapered":
         # the Ø39.8 section below the race ring runs through both plates: the ring seats on the top plate
         gap = p["tp_lower_len"] - 2 * t
     else:
         gap = p["plate_gap"] if p["plate_gap"] is not None else math.floor((d_max - 2 * t) * 2) / 2
     L.gap = gap
-    L.depth = 2 * t + gap
+    if not uni:
+        L.depth = 2 * t + gap
     L.z_top_plate = (-t, 0.0)
     L.z_bot_plate = (-L.depth, -L.depth + t)
     L.y_axle = p["hub_width"] / 2 + 5.0
-    y_tyre = p["tyre_width"] / 2 + p["tyre_clearance"] + p["blade_minor"] / 2
+    y_tyre = p["tyre_width"] / 2 + p["tyre_clearance"] + (p["blade_round_od"] if uni else p["blade_minor"]) / 2
+    if uni:
+        y_tyre += p["uni_y_extra"]      # the bent blade sweeps closer to the tyre than its crown-point section
     # keep a web of >= 6 mm between the steerer boss and the blade bosses so the plate outline stays one piece
     y_boss = p["steerer_boss_r"] + p["blade_minor"] / 2 + p["hole_gap"] + p["blade_rim"] + 6.0
     L.y_crown = p["crown_half_spacing"] if p["crown_half_spacing"] is not None else max(y_tyre, y_boss)
@@ -126,6 +180,17 @@ def make_layout(p: dict) -> Layout:
         L.ex[s] = ex
         L.ey[s] = np.cross(d, ex)
     L.s_sh = p["dropout_neck"]
+    if uni:
+        q = np.array([0.0, 0.0, -L.depth / 2])           # blade centrelines run into the head on the steerer axis
+        for s in (1, -1):
+            v = q - L.axle[s]
+            a_q = float(v @ L.d[s])
+            ev = v - a_q * L.d[s]
+            b_q = float(np.linalg.norm(ev))
+            alpha, l_end = _solve_bend(p["uni_bend_r"], p["uni_end_straight"], b_q)
+            a_t = a_q - p["uni_bend_r"] * math.sin(alpha) - l_end * math.cos(alpha)
+            L.uni[s] = dict(e=ev / b_q, alpha=alpha, l_end=l_end, a_t=a_t, a_q=a_q, b_q=b_q)
+        return L
     s_plate_top = -L.axle[1][2] / L.d[1][2]
     L.s_top = s_plate_top + p["blade_top_protrusion"]
     return L
@@ -197,7 +262,78 @@ def blade_local(p: dict, cut_len: float) -> cq.Workplane:
     return outer.cut(inner)
 
 
+def _round_straight(p: dict, u_t: float) -> cq.Workplane:
+    """Straight butted part of the round blade, local frame: axis +Z, z = 0 at the tip, up to z = u_t."""
+    r_tip = p["blade_tip_od"] / 2
+    ts, tl = p["blade_tip_straight"], p["blade_taper_len"]
+    u1 = p["blade_stock_len"] - p["blade_wall_top_len"] - p["blade_wall_transition"]
+    u2 = p["blade_stock_len"] - p["blade_wall_top_len"]
+    bps = sorted({u for u in (0.0, ts, ts + tl, u1, u2, u_t) if 0.0 <= u <= u_t})
+    outer = [(_round_r_out(p, u), u) for u in bps]
+    inner = [(_round_r_out(p, u) - _round_wall(p, u), u) for u in bps]
+    if p["blade_tip_bore"] and ts > 0:   # thick-walled tip insert zone bored to the plug
+        rb = p["blade_tip_bore"] / 2
+        inner = [(rb, 0.0), (rb, ts)] + [pt for pt, u in zip(inner, bps) if u >= ts]
+    del r_tip
+    pts = outer + inner[::-1]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0))
+
+
+def _bend_path(p: dict, L: Layout, side: int):
+    info = L.uni[side]
+    d, e, A = L.d[side], info["e"], L.axle[side]
+    R, al = p["uni_bend_r"], info["alpha"]
+    T = A + info["a_t"] * d
+    pm = T + R * (math.sin(al / 2) * d + (1 - math.cos(al / 2)) * e)
+    pe = T + R * (math.sin(al) * d + (1 - math.cos(al)) * e)
+    q = pe + info["l_end"] * (math.cos(al) * d + math.sin(al) * e)
+    v = lambda a: cq.Vector(*[float(x) for x in a])  # noqa: E731
+    path = cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(v(T), v(pm), v(pe)), cq.Edge.makeLine(v(pe), v(q))])
+    return path, v(T), v(d)
+
+
+def _bend_solid(p: dict, L: Layout, side: int, hollow: bool) -> cq.Shape:
+    path, T, d = _bend_path(p, L, side)
+    u_t = L.uni[side]["a_t"] - L.s_sh
+    ro = p["blade_round_od"] / 2
+    outer = cq.Wire.makeCircle(ro, T, d)
+    inner = [cq.Wire.makeCircle(ro - _round_wall(p, u_t), T, d)] if hollow else []
+    return cq.Solid.sweep(outer, inner, path, True, False, None, "right")
+
+
+def _round_blade(p: dict, L: Layout, side: int) -> cq.Shape:
+    info = L.uni[side]
+    u_t = info["a_t"] - L.s_sh
+    plane = cq.Plane(origin=tuple(L.axle[side] + L.s_sh * L.d[side]), xDir=tuple(L.ex[side]), normal=tuple(L.d[side]))
+    straight = _round_straight(p, u_t).val().moved(cq.Location(plane))
+    bent = _bend_solid(p, L, side, hollow=True)
+    rs = steerer_seat_od(p) / 2   # cope the end on the steerer
+    cyl = cq.Solid.makeCylinder(rs, 4 * L.depth, cq.Vector(0, 0, -2 * L.depth), cq.Vector(0, 0, 1))
+    bent = bent.cut(cyl)
+    return cq.Workplane().add(straight).union(cq.Workplane().add(bent)).val()
+
+
+def round_blade_length(p: dict, L: Layout, side: int = 1) -> float:
+    """Unbent stock length used: tip to the coped end (measured on the centreline, end at the steerer axis)."""
+    info = L.uni[side]
+    return (info["a_t"] - L.s_sh) + p["uni_bend_r"] * info["alpha"] + info["l_end"]
+
+
+def cone(p: dict, L: Layout) -> cq.Shape:
+    """Conical head: a shell round the steerer, capped by a flange on top, that the bent blade ends pass into."""
+    rs = steerer_seat_od(p) / 2 + p["hole_gap"]
+    rt, rb = p["uni_cone_od_top"] / 2, p["uni_cone_od_bottom"] / 2
+    w, cap, h = p["uni_wall"], p["uni_cap_t"], L.depth
+    pts = [(rs, 0.0), (rt, 0.0), (rb, -h), (rb - w, -h), (rt - w, -cap), (rs, -cap)]
+    shell = cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    for s in (1, -1):    # the blades pass through the wall: cut with their full (unbored) envelope
+        shell = shell.cut(_bend_solid(p, L, s, hollow=False))
+    return shell
+
+
 def blade(p: dict, L: Layout, side: int) -> cq.Shape:
+    if is_unicrown(p):
+        return _round_blade(p, L, side)
     solid = blade_local(p, L.blade_cut).val()
     plane = cq.Plane(origin=tuple(L.axle[side] + L.s_sh * L.d[side]), xDir=tuple(L.ex[side]),
                      normal=tuple(L.d[side]))
@@ -439,16 +575,17 @@ def tyre_sector(p: dict, L: Layout, half_deg: float = 28.0) -> cq.Shape:
 def build_all(p: dict):
     """Return (layout, parts dict name -> shape, extras)."""
     L = make_layout(p)
-    parts = {
-        "steerer": steerer(p, L).val(),
-        "plate_top": plate(p, L, "top"),
-        "plate_bottom": plate(p, L, "bottom"),
-        "blade_0": blade(p, L, 1),
-        "blade_1": blade(p, L, -1),
-        "dropout_left": dropout(p, L, 1),
-        "dropout_right": dropout(p, L, -1),
-    }
-    if p["drum_od"]:
+    parts = {"steerer": steerer(p, L).val()}
+    if is_unicrown(p):
+        parts["crown_cone"] = cone(p, L)
+    else:
+        parts["plate_top"] = plate(p, L, "top")
+        parts["plate_bottom"] = plate(p, L, "bottom")
+    parts["blade_0"] = blade(p, L, 1)
+    parts["blade_1"] = blade(p, L, -1)
+    parts["dropout_left"] = dropout(p, L, 1)
+    parts["dropout_right"] = dropout(p, L, -1)
+    if p["drum_od"] and not is_unicrown(p):
         parts["crown_drum"] = drum(p, L)
     tab, tinfo = disc_tab(p, L)
     parts["flat_mount_tab"] = tab
