@@ -74,27 +74,33 @@ stock, so this variant assumes the same blade section in a 480 mm length. That i
 
 ## Headset context and the crown drum
 
-For the straight steerer the 3D view also shows the **lower headset cup** (46 mm at its widest, tapering to the tube) and the bottom
-of a **36 mm head tube**. They are context only (`options={"drawing": False}`): each has its own show/hide checkbox in the viewer, and
-they are left out of the drawings, the mass and the page's size. `race_stack` (8 mm, an assumption) is the gap from the top of the upper
-plate to the underside of the cup, i.e. the crown race and its seal.
+The 3D view also shows the **lower headset cup** and the bottom of the **head tube**. They are context only
+(`options={"drawing": False}`): each has its own show/hide checkbox in the viewer, and they are left out of the drawings, the mass and the
+page's size. The cup sits `race_stack` = 1 mm above the crown: the top of the upper plate on a straight steerer, or the top of the
+race ring on a tapered one.
 
-Seen from the side, the crown is two 5 mm plates, which looks thin under a 36 mm tube and a 46 mm cup. The proposal, in variant
-**`crown-drum`**, is a **drum tube between the plates**: 38 x 1.2 mm, 29.5 mm tall, butt-welded to the inner face of each plate around the
-steerer (3.5 mm clear of it). The crown then reads as a 38 mm column, the middle of the 36 / 38 / 46 mm sequence, with the
-stack the same 39.5 mm tall as before.
+| Steerer | Head tube OD | Cup, widest point |
+|---|---|---|
+| straight 28.6 | 36 mm | 46 mm |
+| tapered (`32in-tapered`) | 46 mm | 56 mm |
+
+Seen from the side, the crown is two 5 mm plates, which looks thin under a head tube and cup. The proposal, in variant **`crown-drum`**, is a
+**conical drum tube between the plates**: 1.2 mm wall, 29.5 mm tall, 40 mm at the top plate narrowing to 33 mm at the lower plate, butt-welded to
+the inner face of each plate around the steerer. The wide end sits under the cup, so the crown flows 36 (tube) -> 46 (cup) -> 40 (drum) and
+reads as a 40 mm mass, and the narrow end nearly meets the steerer (about 0.5 mm radial gap). The stack is the same 39.5 mm.
+`drum_od_bottom = None` makes it a plain cylinder.
 
 What it does structurally (from section properties, not FEA):
 
 - It closes the open space between the plates into a box. Bending from the steerer is reacted by the plates acting through the drum as
   well as through the steerer, so it takes load off the steerer-to-plate welds, the usual cracking place.
-- Its bending inertia is about 1.6x that of the steerer's thick end (the page reports the ratio), for 32 g (1017 g total, +32 g).
+- Its bending inertia at mid-height is about 1.4x that of the steerer's thick end (the page reports the ratio), for 31 g (1016 g total).
 - It stiffens the plates against being pulled apart by braking loads on the blades.
 - It adds two circular weld seams per plate, and the plate/drum seam must be sealed or drained: it is a closed cavity around the steerer.
+- A cone needs a spun or hydroformed part, or a short rolled and seamed sheet cone; a plain tube is cheaper (`drum_od_bottom = None`).
 
-Options if 38 mm looks wrong: `drum_od` up to 40 mm (plate boss is R21, so at most about 40 mm before the drum overhangs it), or
-`drum_wall` 1.6 for more stiffness. A conical drum (wider at the top plate) would flow better into the cup, but it needs a spun or machined part.
-Not modelled: crown race, bearing, or the clearance between the headset cup and the head tube's own wall.
+The plate boss is R21, so the drum's top diameter is limited to about 42 mm. Not modelled: crown race, bearings, or the clearance between
+the cup and the head tube's own wall.
 
 ## ASSUMPTIONS to check
 

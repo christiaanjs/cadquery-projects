@@ -345,19 +345,30 @@ def plate(p: dict, L: Layout, which: str) -> cq.Shape:
 # --------------------------------------------------------------------------------------------------
 
 def drum(p: dict, L: Layout) -> cq.Shape:
-    """Thin-wall tube between the two plates, around the steerer (not touching it), butting both plate faces."""
-    ro = p["drum_od"] / 2
-    ri = ro - p["drum_wall"]
+    """Conical thin-wall drum between the plates, around the steerer, butting both plate faces.
+
+    Wide end (drum_od) at the top plate to flow into the headset cup, narrow end (drum_od_bottom) at the lower plate.
+    Equal diameters give a plain cylinder.
+    """
+    w = p["drum_wall"]
+    ro_t = p["drum_od"] / 2
+    ro_b = (p["drum_od_bottom"] or p["drum_od"]) / 2
     z_lo, z_hi = L.z_bot_plate[1], L.z_top_plate[0]
-    pts = [(ri, z_lo), (ro, z_lo), (ro, z_hi), (ri, z_hi)]
+    pts = [(ro_b - w, z_lo), (ro_b, z_lo), (ro_t, z_hi), (ro_t - w, z_hi)]
     return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
 
 
 def headset(p: dict):
-    """Lower headset cup and the bottom of the head tube, for visual context only. Returns (cup, head_tube)."""
-    z0 = p["race_stack"]                      # crown race + bearing seat above the seat plane
-    ro, rb = p["cup_od"] / 2, p["cup_bore"] / 2
-    rt = p["ht_od"] / 2
+    """Lower headset cup and the bottom of the head tube, for visual context only. Returns (cup, head_tube).
+
+    The cup sits `race_stack` above whatever the crown offers: the plate top, or the top of the race ring on the
+    tapered steerer.
+    """
+    tap = p["steerer_style"] == "tapered"
+    z0 = (p["tp_ring_t"] if tap else 0.0) + p["race_stack"]
+    ro, rb = (p["tp_cup_od"], p["tp_cup_bore"]) if tap else (p["cup_od"], p["cup_bore"])
+    ro, rb = ro / 2, rb / 2
+    rt = (p["tp_ht_od"] if tap else p["ht_od"]) / 2
     z1 = z0 + p["cup_h"]
     cup = (cq.Workplane("XZ").polyline([(rb, z0), (ro, z0), (ro, z0 + 4.0), (rt, z1), (rb, z1)]).close()
            .revolve(360, (0, 0, 0), (0, 1, 0)).val())
