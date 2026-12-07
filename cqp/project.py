@@ -7,6 +7,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .render import VIEWS, RenderError, View
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PROJECTS_DIR = REPO_ROOT / "projects"
 BUILD_DIR = REPO_ROOT / "build"
@@ -72,6 +74,28 @@ class Project:
     @property
     def views(self) -> list[str]:
         return list(self.config.get("views", DEFAULT_VIEWS))
+
+    @property
+    def custom_views(self) -> dict[str, View]:
+        """``[custom_views.<name>]`` tables: ``direction`` (towards the viewer) plus ``up`` (screen-up
+        hint) or ``right``; optional ``label`` and ``dimensions``."""
+        out = {}
+        for name, v in self.config.get("custom_views", {}).items():
+            if name in VIEWS:
+                raise ProjectError(f"{self.slug}: custom view '{name}' clashes with a built-in view")
+            if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
+                raise ProjectError(f"{self.slug}: custom view name '{name}' must be lower-case a-z, 0-9, -, _")
+            if "direction" not in v or ("up" in v and "right" in v):
+                raise ProjectError(f"{self.slug}: custom view '{name}' needs `direction` and one of `up`/`right`")
+            try:
+                if "right" in v:
+                    out[name] = View(v["direction"], v["right"], v.get("label"), v.get("dimensions", True))
+                else:
+                    out[name] = View.looking(v["direction"], v.get("up", (0, 0, 1)), v.get("label"),
+                                             v.get("dimensions", True))
+            except (RenderError, ValueError, TypeError) as e:
+                raise ProjectError(f"{self.slug}: custom view '{name}': {e}") from e
+        return out
 
     @property
     def background(self) -> str | None:
