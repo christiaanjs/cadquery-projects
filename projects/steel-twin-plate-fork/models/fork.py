@@ -41,7 +41,7 @@ PARAMS = {
     "dropout_eye_od": 28.0,     # ASSUMPTION
     "dropout_neck": 38.0,       # ASSUMPTION: axle to blade end along the blade axis
     "dropout_web_t": 8.0,       # ASSUMPTION: web between boss and plug (boss is the full 10 / 14 mm)
-    "dropout_pair_mass_g": None,  # set to the weighed mass of your pair to replace the CAD estimate
+    "dropout_pair_mass_g": 156.0,  # supplied pair mass (replaces the CAD volume estimate; None = use CAD)
     "dropout_thick_left": 10.0, # plain 12 mm through hole
     "dropout_thick_right": 14.0,# M12 threaded
     "axle_hole_left": 12.0,
@@ -53,18 +53,17 @@ PARAMS = {
     "hole_gap": 0.15,           # radial clearance tube -> hole
     "steerer_boss_r": 21.0,     # carries a 40 mm crown race
     "blade_rim": 6.0,
-    "web_w": 14.0,
-    "corner_r": 8.0,
+    "web_w": 20.0,
+    "corner_r": 10.0,
     "blade_x_at_crown": 0.0,    # blade axis x at the middle of the crown stack
     "crown_half_spacing": None, # None: tyre half width + clearance + blade half minor axis
     # --- flat-mount disc brake (160 mm rotor, left blade) ---------------------------------------
-    "fm_line_angle": 160.0,     # ASSUMPTION: mount line direction, deg from +X in the side view (rear, up)
-    "fm_face": 21.075,          # Verdone flat mount, 160 rotor: face ordinate
-    "fm_bolt1": 45.116,         # first bolt ordinate
+    "fm_face": 21.075,          # Verdone flat mount, 160 rotor: caliper face this far behind the leg axis
+    "fm_bolt1": 45.116,         # first bolt, measured up the leg from the axle
     "fm_spacing": 34.0,
-    "fm_pad_rim": 7.0,
-    "fm_pad_t": 8.0,
-    "fm_pad_w": 8.0,
+    "fm_boss_r": 6.0,           # small round bosses on the rear of the leg
+    "fm_boss_h": 8.0,
+    "fm_gusset_t": 4.0,         # thin gusset from each boss to the blade
     "fm_drill": 4.2,            # M5 tap drill
     "fm_hole_depth": 6.5,
     "rotor_y": 40.4,            # ASSUMPTION: rotor mid-plane from the hub centre (100 mm hub)
@@ -126,7 +125,7 @@ def build(**kw):
     stat("Fork mass (tubes, plates, dropouts, tab)", round(total), "g")
     stat("  Steerer", round(grp["Steerer"]), "g")
     stat("  Blades, pair", round(grp["Blades (pair)"]), "g")
-    stat("  Dropouts, pair", round(grp["Dropouts (pair)"]), "g")
+    stat("  Dropouts, pair", round(grp["Dropouts (pair)"]), "g" + (" (supplied)" if dp is not None else ""))
     stat("  Crown plates, pair", round(grp["Crown plates (pair)"]), "g")
     stat("  Flat-mount tab", round(grp["Flat-mount tab"]), "g")
     stat("Not included", "weld/braze filler, crown race, star nut, axle, caliper bolts")

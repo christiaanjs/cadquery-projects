@@ -263,7 +263,7 @@ def plate(p: dict, L: Layout, which: str) -> cq.Shape:
         ang = math.degrees(math.atan2(cy, cx))
         w = p["web_w"]
         body = body.union(cq.Workplane("XY").center(cx / 2, cy / 2).slot2D(dist + w, w, ang).extrude(t))
-    body = body.edges("|Z").fillet(p["corner_r"])
+    body = body.edges("|Z").fillet(p["corner_r"])  # every concave corner: steerer side and blade side alike
     body = body.cut(cq.Workplane("XY").workplane(offset=-1).circle(ra).extrude(t + 2))
     body = body.translate((0, 0, z_lo))
 
@@ -289,46 +289,39 @@ def plate(p: dict, L: Layout, which: str) -> cq.Shape:
 # --------------------------------------------------------------------------------------------------
 
 def disc_tab(p: dict, L: Layout):
-    """Flat-mount pad + bracket on the rear of the left blade. Returns (solid, info)."""
+    """Flat mount: two small bosses on the rear of the left blade, bolt axes pointing back, 34 mm apart along the leg.
+
+    Each boss is a short cylinder (face distance `fm_face` behind the blade axis) with a thin gusset to the blade's
+    rear-inner surface (the rotor plane is inboard of the blade, so the boss sits a little inboard of the leg).
+    """
     side = 1
-    al = math.radians(p["fm_line_angle"])
-    w = np.array([math.cos(al), math.sin(al)])           # mount line direction in (x, z), rearward-up
-    n = np.array([math.sin(al), -math.cos(al)])          # pad side (up / forward, towards the blade)
-    A = np.array([L.axle[side][0], L.axle[side][2]])
-    top, b1 = p["fm_face"], p["fm_bolt1"]
-    b2 = b1 + p["fm_spacing"]
-    rim, pt = p["fm_pad_rim"], p["fm_pad_t"]
-    y_r, pw = p["rotor_y"], p["fm_pad_w"]
-
-    def xz(wv, nv):
-        q = A + wv * w + nv * n
-        return (float(q[0]), float(q[1]))
-
-    pad_pts = [xz(b1 - rim, top), xz(b2 + rim, top), xz(b2 + rim, top + pt), xz(b1 - rim, top + pt)]
-    # blade attachment points: where the blade axis is nearest the pad
-    mid = A + 0.5 * (b1 + b2) * w + (top + pt / 2) * n
-    s_m = float((mid[1] - L.axle[side][2]) / L.d[side][2])
-    d_xz = np.array([L.d[side][0], L.d[side][2]])
-    blade_pts = [tuple(float(v) for v in (np.array([L.axle[side][0], L.axle[side][2]]) + (s_m + o) * d_xz))
-                 for o in (-10.0, 10.0)]
-    zl = s_m - L.s_sh
-    y_axis = float(L.axis_point(side, mid[1])[1])
-    y_in = y_axis - L.blade_semi(zl)[1]
-    y_pad_hi = y_r + pw / 2
-    y_br_hi = max(y_in + 1.0, y_pad_hi + 3.0)
-
-    def prism(pts, y0, y1):
-        return cq.Workplane("XZ", origin=(0, y1, 0)).polyline(pts).close().extrude(y1 - y0)
-
-    pad = prism(pad_pts, y_r - pw / 2, y_pad_hi)
-    bracket = prism(_hull(pad_pts + blade_pts), y_pad_hi - 0.01, y_br_hi)
-    tab = pad.union(bracket)
-    for bv in (b1, b2):
-        c = xz(bv, top)
-        tab = tab.cut(cq.Workplane().add(cq.Solid.makeCylinder(
-            p["fm_drill"] / 2, p["fm_hole_depth"], cq.Vector(c[0], y_r, c[1]), cq.Vector(n[0], 0, n[1]))))
-    info = {"face_centre": xz(0.5 * (b1 + b2), top), "y_in": y_in, "pad_xz": pad_pts}
-    return tab.val(), info
+    d = L.d[side]
+    g = _unit(np.array([d[0], 0.0, d[2]]))               # leg direction in the side view
+    nrear = np.array([-g[2], 0.0, g[0]])                  # perpendicular, pointing rearward
+    A = L.axle[side]
+    R, hb, gt = p["fm_boss_r"], p["fm_boss_h"], p["fm_gusset_t"]
+    y_r = p["rotor_y"]
+    tab = None
+    for wv in (p["fm_bolt1"], p["fm_bolt1"] + p["fm_spacing"]):
+        O = A + wv * g
+        s_ax = (O[2] - A[2]) / d[2]
+        y_ax = float(A[1] + s_ax * d[1])
+        a_, b_ = L.blade_semi(s_ax - L.s_sh)
+        face_c = O + p["fm_face"] * nrear
+        boss_c = cq.Vector(float(face_c[0]), y_r, float(face_c[2]))
+        back = cq.Vector(*(-nrear))
+        boss = cq.Workplane().add(cq.Solid.makeCylinder(R, hb, boss_c, back))
+        plane = cq.Plane(origin=(float(O[0]), 0.0, float(O[2])), xDir=tuple(nrear), normal=tuple(g))
+        pts = [(p["fm_face"] - hb, -(y_r + R)), (p["fm_face"], -(y_r + R)),
+               (p["fm_face"], -(y_r - R)), (p["fm_face"] - hb, -(y_r - R))]
+        for tdeg in (-15.0, -60.0):                       # on the blade's rear-inner surface (just inside the wall)
+            t = math.radians(tdeg)
+            pts.append((0.96 * a_ * math.cos(t), -(y_ax + 0.96 * b_ * math.sin(t))))
+        gus = cq.Workplane(plane).polyline(_hull(pts)).close().extrude(gt / 2, both=True)
+        one = boss.union(gus)
+        one = one.cut(cq.Workplane().add(cq.Solid.makeCylinder(p["fm_drill"] / 2, p["fm_hole_depth"], boss_c, back)))
+        tab = one if tab is None else tab.union(one)
+    return tab.val(), {}
 
 
 # --------------------------------------------------------------------------------------------------

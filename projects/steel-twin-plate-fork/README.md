@@ -46,11 +46,12 @@ or caliper bolts.
   the 420 mm stock, leaving 108 mm of straight oval above the taper (enough to cover the 39.5 mm crown). The bore at the tip is
   sized to the dropout plug plus `braze_gap`. The wall goes 1.2 -> 0.9 mm over 29 mm, stays 0.9 along the taper and thickens to
   1.2 at the tip. That is a simplification of "thickness before tapering".
-- **Plates:** a steerer boss (R21, carries a 40 mm crown race) joined to two blade bosses by 14 mm webs with R8 fillets. The open
-  front and back edges between the bosses are the weight relief. Top and bottom plates differ because the blades move
+- **Plates:** a steerer boss (R21, carries a 40 mm crown race) joined to two blade bosses by 20 mm webs. Every concave corner, on the
+  steerer side and the blade side, has an R10 fillet. The open front and back edges between the bosses are the weight relief. Top and bottom plates differ because the blades move
   about 4 mm fore-aft between them. Plate holes are 0.15 mm larger per side than the tube.
-- **Flat mount:** pad and bracket on the rear of the left blade. Bolt ordinates (45.1 / 79.1) and face distance (21.1) are
-  Verdone's flat-mount values for a 160 mm rotor, rotated about the axle so the caliper sits behind the leg.
+- **Flat mount:** two small round bosses (R6) on the rear of the left blade, bolt axes pointing back, 34 mm apart up the leg, each with a 4 mm
+  gusset to the blade. Bolt spacing and face distance (21.1 mm behind the leg axis) are Verdone's flat-mount values for a 160 mm rotor; the first
+  bolt is 45.1 mm up the leg from the axle. The bosses sit slightly inboard of the leg so the caliper lines up with the rotor plane.
 
 ## Laser cutting the plates
 
@@ -58,7 +59,7 @@ or caliper bolts.
 section of the tilted tube through the plate thickness, so it is a slightly stretched, slightly skewed oval and the tube slides
 straight in. At 8 deg and 5 mm plate the extra hole length is under 1 mm, so a normal laser works and the weld bridges the gap.
 `hole_cut = "bevel"` models a tilted-head cut parallel to the blade axis, for a tighter fit. Both give zero interference with the tubes.
-The `plate-4mm` variant is lighter (-33 g), and `tyre-45` shows how the crown deepens when the tyre is smaller.
+The `plate-4mm` variant is lighter (about 35 g), and `tyre-45` shows how the crown deepens when the tyre is smaller.
 
 ## Variants
 
@@ -67,12 +68,12 @@ The `plate-4mm` variant is lighter (-33 g), and `tyre-45` shows how the crown de
 ## ASSUMPTIONS to check
 
 - Dropout geometry is a guess from the photo: eye OD 28, web 8 mm, neck length 38 mm from axle to blade end, plug 22 mm long, no
-  slots or ribs. The dropout mass (~205 g per pair) is therefore soft: set `dropout_pair_mass_g` to the weighed pair mass. The
+  slots or ribs. The dropout mass is taken as 156 g per pair (supplied; `dropout_pair_mass_g`), split between left and right by CAD volume. Set it to `None` to use the CAD volume (about 205 g). The
   seller says "left" = 12 mm hole / 10 mm thick, "right" = M12 thread / 14 mm thick, taken here as the rider's left and right.
 - The blade major axis (28) is taken fore-aft; the drawing does not say which way the oval faces.
 - Wheel and tyre are modelled as a circular-section torus (width 55). Real 700 x 55 tyres vary and can be larger than the label.
 - Axle sits on the blade axis (no dropout axle offset). The thru-axle thread is not modelled (M12 x 1.5 tap drill 10.5).
-- Flat mount: caliper position (160 deg mount line) and the rotor plane (40.4 mm from the hub centre) are assumptions. The front
+- Flat mount: the bolt line follows the leg, and the rotor plane (40.4 mm from the hub centre) are assumptions. The front
   flat-mount standard may differ from the rear one (SRAM lists a different spacing for front); check against the caliper and rotor before cutting.
 - Crown race: the plate is flat with a 40 mm boss. A press-fit race seat (30 mm) on a 28.6 steerer needs a crown race for that
   diameter, or a spigot ring; not modelled.
