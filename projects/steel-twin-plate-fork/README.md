@@ -116,6 +116,8 @@ mid-height of the head; the ends are coped by the steerer and cut through the co
 | Axle to crown | 410 | 451 (just the 6 mm tyre clearance) |
 | Blade length used | ~380 | ~425 |
 
+A third variant, `uni-700c-28`, puts the Ø28.6 blades on the 700c fork (40 mm head; axle to crown 410.5 instead of 410 to keep the 6 mm tyre gap, ~948 g).
+
 Wall zones follow the drawings (1.2 mm top zone, 40 mm transition, then 0.9 / 1.0 mm taper). The crown spacing
 has a 6 mm allowance (`uni_y_extra`) because the bend sweeps toward the tyre; CAD tyre gap is >= 6 mm.
 Assumptions: the blade bend plane contains the steerer axis point; the cone is open at the bottom; the
