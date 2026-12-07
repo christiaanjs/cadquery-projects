@@ -35,7 +35,7 @@ details summary { cursor:pointer; color:var(--muted); }
 td.set, .set code { font-weight:600; color:var(--accent); }
 .overrides { margin:4px 0 0; font-size:.82rem; color:var(--muted); }
 </style></head>
-<body><main><p class="meta"><a href="../">← All projects</a></p><h1>Steel twin-plate fork</h1><div><span class="tag">bike</span><span class="tag">steel</span><span class="tag">fork</span></div><p>Parametric chromoly disc fork: two laser-cut crown plates, straight raked blades (offset from blade angle), 410 axle-to-crown, 55 offset, 700c x 55, 12 mm thru-axle, flat mount.</p><h2>Variants</h2><div class="grid"><a class="card" href="bevel-cut/"><img loading="lazy" src="bevel-cut/fork-iso.svg" alt=""><div><strong>Bevel-cut blade holes</strong><span class="muted">Blade holes cut with a tilted laser head, parallel to the blade axis (tighter fit than square-cut holes).</span><p class="overrides set"><code>hole_cut = bevel</code></p></div></a><a class="card" href="plate-4mm/"><img loading="lazy" src="plate-4mm/fork-iso.svg" alt=""><div><strong>4 mm plates</strong><span class="muted">Thinner crown plates: lighter, deeper gap between the plates for the same tyre clearance.</span><p class="overrides set"><code>plate_t = 4.0</code></p></div></a><a class="card" href="tyre-45/"><img loading="lazy" src="tyre-45/fork-iso.svg" alt=""><div><strong>700c x 45 tyre</strong><span class="muted">Smaller tyre: more room under the crown, so the plate stack gets deeper.</span><p class="overrides set"><code>tyre_width = 45.0</code></p></div></a><a class="card" href="32in-tapered/"><img loading="lazy" src="32in-tapered/fork-iso.svg" alt=""><div><strong>32 in wheel x 2.4, tapered steerer</strong><span class="muted">686 mm bead seat, 62 mm tyre (814 mm OD), 65 mm offset, 462 mm axle-to-crown, tapered steerer (cut to 200 mm) with race ring. Needs a longer blade than the 420 mm stock.</span><p class="overrides set"><code>axle_to_crown = 462.0</code> · <code>offset = 65.0</code> · <code>tyre_bead_dia = 686.0</code> · <code>tyre_width = 62.0</code> · <code>tyre_od = 814.0</code> · <code>steerer_style = tapered</code> · <code>tp_total_len = 200.0</code> · <code>steerer_boss_r = 28.0</code> · <code>blade_stock_len = 480.0</code></p></div></a></div><h2>About</h2><div class="readme"><h1>Steel twin-plate fork</h1>
+<body><main><p class="meta"><a href="../">← All projects</a></p><h1>Steel twin-plate fork</h1><div><span class="tag">bike</span><span class="tag">steel</span><span class="tag">fork</span></div><p>Parametric chromoly disc fork: two laser-cut crown plates, straight raked blades (offset from blade angle), 410 axle-to-crown, 55 offset, 700c x 55, 12 mm thru-axle, flat mount.</p><h2>Variants</h2><div class="grid"><a class="card" href="bevel-cut/"><img loading="lazy" src="bevel-cut/fork-iso.svg" alt=""><div><strong>Bevel-cut blade holes</strong><span class="muted">Blade holes cut with a tilted laser head, parallel to the blade axis (tighter fit than square-cut holes).</span><p class="overrides set"><code>hole_cut = bevel</code></p></div></a><a class="card" href="plate-4mm/"><img loading="lazy" src="plate-4mm/fork-iso.svg" alt=""><div><strong>4 mm plates</strong><span class="muted">Thinner crown plates: lighter, deeper gap between the plates for the same tyre clearance.</span><p class="overrides set"><code>plate_t = 4.0</code></p></div></a><a class="card" href="tyre-45/"><img loading="lazy" src="tyre-45/fork-iso.svg" alt=""><div><strong>700c x 45 tyre</strong><span class="muted">Smaller tyre: more room under the crown, so the plate stack gets deeper.</span><p class="overrides set"><code>tyre_width = 45.0</code></p></div></a><a class="card" href="32in-tapered/"><img loading="lazy" src="32in-tapered/fork-iso.svg" alt=""><div><strong>32 in wheel x 2.4, tapered steerer</strong><span class="muted">686 mm bead seat, 62 mm tyre (814 mm OD), 65 mm offset, 462 mm axle-to-crown, tapered steerer (cut to 200 mm) with race ring. Needs a longer blade than the 420 mm stock.</span><p class="overrides set"><code>axle_to_crown = 462.0</code> · <code>offset = 65.0</code> · <code>tyre_bead_dia = 686.0</code> · <code>tyre_width = 62.0</code> · <code>tyre_od = 814.0</code> · <code>steerer_style = tapered</code> · <code>headset = False</code> · <code>tp_total_len = 200.0</code> · <code>steerer_boss_r = 28.0</code> · <code>blade_stock_len = 480.0</code></p></div></a><a class="card" href="crown-drum/"><img loading="lazy" src="crown-drum/fork-iso.svg" alt=""><div><strong>Crown drum (38 mm visual mass)</strong><span class="muted">Baseline plus a 38 x 1.2 mm drum tube between the crown plates, so the crown reads as a 38 mm column under the 36 mm head tube and 46 mm cup, and the plates become a closed box around the steerer.</span><p class="overrides set"><code>drum_od = 38.0</code></p></div></a></div><h2>About</h2><div class="readme"><h1>Steel twin-plate fork</h1>
 <p>Parametric chromoly disc-brake fork. The crown is <strong>two flat laser-cut plates</strong>. The steerer and the two
 straight blades slide through holes in both plates and are TIG-welded or brazed at the plate faces. The blades
 lean back from the axle to the crown, so the <strong>fork offset comes from the blade angle</strong>, not from a bend.</p>
@@ -124,13 +124,33 @@ straight in. At 8 deg and 5 mm plate the extra hole length is under 1 mm, so a n
 <code>hole_cut = "bevel"</code> models a tilted-head cut parallel to the blade axis, for a tighter fit. Both give zero interference with the tubes.
 The <code>plate-4mm</code> variant is lighter (about 35 g), and <code>tyre-45</code> shows how the crown deepens when the tyre is smaller.</p>
 <h2>Variants</h2>
-<p><code>bevel-cut</code>, <code>plate-4mm</code>, <code>tyre-45</code> and <code>32in-tapered</code> (see <code>project.toml</code>).</p>
+<p><code>bevel-cut</code>, <code>plate-4mm</code>, <code>tyre-45</code>, <code>crown-drum</code> and <code>32in-tapered</code> (see <code>project.toml</code>).</p>
 <p><strong><code>32in-tapered</code>:</strong> 32 in wheel (686 mm bead seat) with a 62 mm (2.4 in) tyre, 814 mm OD, 65 mm offset, and the tapered steerer
 from drawing TBE-STR-28.6-1.5-39.8-2.4-450: 28.6 OD / 25.4 ID above a 60 mm taper, a welded Ø50 race ring, and 50 mm of Ø39.8 x 2.4
 below it. The 50 mm section runs through both plates and the ring seats on the top plate, so the crown stack is fixed at 50 mm
 (5 + 40 + 5), not sized from the tyre. Axle-to-crown is therefore chosen from the tyre: 462 mm gives 6.7 mm to the tyre against
 the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is cut to 200 mm (<code>tp_total_len</code>), i.e. 150 mm above the seat plane. At 462 mm the blade has to be cut to 431 mm, longer than the 420 mm Columbus
 stock, so this variant assumes the same blade section in a 480 mm length. That is an assumption, not a catalogue part.</p>
+<h2>Headset context and the crown drum</h2>
+<p>For the straight steerer the 3D view also shows the <strong>lower headset cup</strong> (46 mm at its widest, tapering to the tube) and the bottom
+of a <strong>36 mm head tube</strong>. They are context only (<code>options={"drawing": False}</code>): each has its own show/hide checkbox in the viewer, and
+they are left out of the drawings, the mass and the page's size. <code>race_stack</code> (8 mm, an assumption) is the gap from the top of the upper
+plate to the underside of the cup, i.e. the crown race and its seal.</p>
+<p>Seen from the side, the crown is two 5 mm plates, which looks thin under a 36 mm tube and a 46 mm cup. The proposal, in variant
+<strong><code>crown-drum</code></strong>, is a <strong>drum tube between the plates</strong>: 38 x 1.2 mm, 29.5 mm tall, butt-welded to the inner face of each plate around the
+steerer (3.5 mm clear of it). The crown then reads as a 38 mm column, the middle of the 36 / 38 / 46 mm sequence, with the
+stack the same 39.5 mm tall as before.</p>
+<p>What it does structurally (from section properties, not FEA):</p>
+<ul>
+<li>It closes the open space between the plates into a box. Bending from the steerer is reacted by the plates acting through the drum as
+  well as through the steerer, so it takes load off the steerer-to-plate welds, the usual cracking place.</li>
+<li>Its bending inertia is about 1.6x that of the steerer's thick end (the page reports the ratio), for 32 g (1017 g total, +32 g).</li>
+<li>It stiffens the plates against being pulled apart by braking loads on the blades.</li>
+<li>It adds two circular weld seams per plate, and the plate/drum seam must be sealed or drained: it is a closed cavity around the steerer.</li>
+</ul>
+<p>Options if 38 mm looks wrong: <code>drum_od</code> up to 40 mm (plate boss is R21, so at most about 40 mm before the drum overhangs it), or
+<code>drum_wall</code> 1.6 for more stiffness. A conical drum (wider at the top plate) would flow better into the cup, but it needs a spun or machined part.
+Not modelled: crown race, bearing, or the clearance between the headset cup and the head tube's own wall.</p>
 <h2>ASSUMPTIONS to check</h2>
 <ul>
 <li>Dropout geometry is a guess from the photo: eye OD 28, web 8 mm, neck length 38 mm from axle to blade end, plug 22 mm long, no
@@ -144,4 +164,4 @@ stock, so this variant assumes the same blade section in a 480 mm length. That i
 <li>Crown race: the plate is flat with a 40 mm boss. A press-fit race seat (30 mm) on a 28.6 steerer needs a crown race for that
   diameter, or a spigot ring; not modelled.</li>
 <li>Fatigue, welding and heat treatment are not assessed. Do not build from this without engineering review.</li>
-</ul></div><p class="meta" style="margin-top:3em">Generated 2026-12-07 00:43 UTC · units: mm</p></main></body></html>
+</ul></div><p class="meta" style="margin-top:3em">Generated 2026-12-07 01:27 UTC · units: mm</p></main></body></html>
