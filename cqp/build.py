@@ -65,7 +65,7 @@ def export_model(model: Model, out_dir: Path, formats=FORMATS) -> dict[str, str]
 
 
 def model_summary(model: Model, project: Project) -> dict:
-    comp = model.compound()
+    comp = model.drawing_compound()
     bb = exact_bbox(comp)
     solids = comp.Solids()
     parts = drawings.part_rows(model, project.scale_to_mm, project.units)
@@ -161,7 +161,7 @@ def render_model_drawings(
 ) -> list[dict]:
     """Write SVG views (+ exploded) for a model; returns [{view, label, file}]."""
     out.mkdir(parents=True, exist_ok=True)
-    comp = model.compound()
+    comp = model.drawing_compound()
     multi = len(project.model_files()) > 1
     title = project.title + (f" — {variant.title}" if variant else "")
     if multi:
@@ -211,7 +211,7 @@ def write_preview_png(
     m = models[0]
     title = project.title + (f" — {project.variant(variant).title}" if variant else "")
     svg = render_svg(
-        m.compound(), view, views={**project.custom_views, **m.views}, title=title,
+        m.drawing_compound(), view, views={**project.custom_views, **m.views}, title=title,
         unit_mm=project.scale_to_mm, unit=project.units,
     )
     path = project.path / ("preview.png" if view == "iso" else f"preview-{view}.png")

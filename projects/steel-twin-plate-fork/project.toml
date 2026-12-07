@@ -27,4 +27,10 @@ params = { tyre_width = 45.0 }
 slug = "32in-tapered"
 title = "32 in wheel x 2.4, tapered steerer"
 description = "686 mm bead seat, 62 mm tyre (814 mm OD), 65 mm offset, 462 mm axle-to-crown, tapered steerer (cut to 200 mm) with race ring. Needs a longer blade than the 420 mm stock."
-params = { axle_to_crown = 462.0, offset = 65.0, tyre_bead_dia = 686.0, tyre_width = 62.0, tyre_od = 814.0, steerer_style = "tapered", tp_total_len = 200.0, steerer_boss_r = 28.0, blade_stock_len = 480.0 }
+params = { axle_to_crown = 462.0, offset = 65.0, tyre_bead_dia = 686.0, tyre_width = 62.0, tyre_od = 814.0, steerer_style = "tapered", headset = false, tp_total_len = 200.0, steerer_boss_r = 28.0, blade_stock_len = 480.0 }
+
+[[variants]]
+slug = "crown-drum"
+title = "Crown drum (38 mm visual mass)"
+description = "Baseline plus a 38 x 1.2 mm drum tube between the crown plates, so the crown reads as a 38 mm column under the 36 mm head tube and 46 mm cup, and the plates become a closed box around the steerer."
+params = { drum_od = 38.0 }

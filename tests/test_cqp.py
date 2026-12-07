@@ -350,3 +350,27 @@ def test_model_stats_and_part_mass(tmp_path):
     # variant overrides re-run build() and reset the stats
     m2 = load_model(proj / "models" / "m.py", scale=10.0, overrides={"w": 20})
     assert m2.stats == [{"label": "Width", "value": 20, "unit": "cm"}]
+
+
+def test_drawing_false_parts_are_viewer_only(tmp_path):
+    p = write(tmp_path, "m.py", """
+import cadquery as cq
+show_object(cq.Workplane().box(10, 10, 10), name="real")
+show_object(cq.Workplane().box(100, 100, 100), name="context", options={"drawing": False})
+""")
+    m = load_model(p)
+    assert len(m.parts()) == 2 and len(m.drawing_parts()) == 1
+    assert m.drawing_compound().BoundingBox().xlen == pytest.approx(10.0)
+
+
+def test_parts_keep_a_shapes_own_location(tmp_path):
+    p = write(tmp_path, "m.py", """
+import cadquery as cq
+a = cq.Workplane().box(10, 10, 10).val().moved(cq.Location(cq.Vector(100, 0, 0)))
+show_object(a, name="a")
+show_object(cq.Workplane().box(10, 10, 10), name="b", options={"drawing": False})
+""")
+    m = load_model(p)
+    (name, shape, _), = m.drawing_parts()
+    assert name == "a" and shape.Center().x == pytest.approx(100.0)
+    assert m.drawing_compound().Center().x == pytest.approx(100.0)

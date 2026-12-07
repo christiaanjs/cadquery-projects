@@ -10,8 +10,8 @@ from .render import exact_bbox, fmt_len, render_svg
 
 def exploded_shape(model: Model, factor: float = 1.6) -> cq.Compound:
     """Push every part away from the assembly centre by ``factor``."""
-    parts = model.parts()
-    bb = exact_bbox(model.compound())
+    parts = model.drawing_parts()
+    bb = exact_bbox(model.drawing_compound())
     centre = cq.Vector(bb.center.x, bb.center.y, bb.center.z)
     moved = []
     for _, shape, _ in parts:
@@ -22,7 +22,7 @@ def exploded_shape(model: Model, factor: float = 1.6) -> cq.Compound:
 
 
 def exploded_svg(model: Model, *, title: str, unit_mm: float, unit: str, factor: float = 1.6):
-    if len(model.parts()) < 2:
+    if len(model.drawing_parts()) < 2:
         return None
     return render_svg(
         exploded_shape(model, factor), "iso", title=f"{title} — exploded",

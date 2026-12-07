@@ -6,7 +6,7 @@ origin at the crown-race seat (top of the upper plate), +X forward, left (disc s
 """
 
 import cadquery as cq
-from _fork import RHO_CHROMOLY, build_all, tyre_full, tyre_sector
+from _fork import RHO_CHROMOLY, build_all, headset, tyre_full, tyre_sector
 
 PARAMS = {
     # --- fork geometry ---------------------------------------------------------------------------
@@ -72,6 +72,18 @@ PARAMS = {
     "corner_r_blade": 10.0,     # fillet where each web meets its blade boss
     "blade_x_at_crown": 0.0,    # blade axis x at the middle of the crown stack
     "crown_half_spacing": None, # None: tyre half width + clearance + blade half minor axis
+    # --- crown drum: optional thin-wall tube between the plates (None = off) ----------------------
+    "drum_od": None,
+    "drum_wall": 1.2,
+    # --- headset context (viewer only, not in drawings or mass) -----------------------------------
+    "headset": True,            # straight-steerer headset; off for the tapered steerer
+    "race_stack": 8.0,          # ASSUMPTION: seat plane to the underside of the lower cup (crown race + seal)
+    "cup_od": 46.0,
+    "cup_bore": 32.0,
+    "cup_h": 14.0,
+    "ht_od": 36.0,
+    "ht_wall": 1.5,
+    "ht_len": 60.0,
     # --- flat-mount disc brake (160 mm rotor, left blade) ---------------------------------------
     "fm_face": 21.075,          # Verdone flat mount, 160 rotor: caliper face this far behind the leg axis
     "fm_bolt1": 45.116,         # first bolt, measured up the leg from the axle
@@ -88,7 +100,7 @@ PARAMS = {
 
 COLOURS = {
     "steerer": "#9aa3ad", "plate_top": "#c9893b", "plate_bottom": "#c9893b", "blade_0": "#b7bcc4",
-    "blade_1": "#b7bcc4", "dropout_left": "#6b7782", "dropout_right": "#6b7782", "flat_mount_tab": "#d6a24a",
+    "blade_1": "#b7bcc4", "dropout_left": "#6b7782", "dropout_right": "#6b7782", "flat_mount_tab": "#d6a24a", "crown_drum": "#7fa6c9",
 }
 
 
@@ -112,6 +124,11 @@ def build(**kw):
     tyre = tyre_full(p, L)
     allv = cq.Compound.makeCompound(list(parts.values()))
     gap = tyre.distance(allv)
+    if p["headset"] and p["steerer_style"] == "straight":
+        cup, ht = headset(p)
+        hs = {"color": "#5b6b7a", "alpha": 0.45, "drawing": False}
+        show_object(cup, name="headset_cup_lower", options=hs)
+        show_object(ht, name="head_tube", options=hs)
     show_object(tyre_sector(p, L), name="tyre_700x55", options={"color": "#2b2b2b", "alpha": 0.3})
 
     # Interference checks between parts that should only touch
@@ -132,6 +149,8 @@ def build(**kw):
         "Crown plates (pair)": masses["plate_top"] + masses["plate_bottom"],
         "Flat-mount tab": masses["flat_mount_tab"],
     }
+    if "crown_drum" in masses:
+        grp["Crown drum"] = masses["crown_drum"]
 
     straight = L.blade_cut - p["blade_taper_len"]
     steer_above = (p["tp_total_len"] if p["steerer_style"] == "tapered" else p["steerer_length"]) - L.depth
@@ -143,6 +162,12 @@ def build(**kw):
     stat("  Dropouts, pair", round(grp["Dropouts (pair)"]), "g" + (" (supplied)" if dp is not None else ""))
     stat("  Crown plates, pair", round(grp["Crown plates (pair)"]), "g")
     stat("  Flat-mount tab", round(grp["Flat-mount tab"]), "g")
+    if "crown_drum" in masses:
+        stat("  Crown drum", round(masses["crown_drum"]), "g")
+        ro, ri = p["drum_od"] / 2, p["drum_od"] / 2 - p["drum_wall"]
+        so, si = p["steerer_od"] / 2, p["steerer_od"] / 2 - p["steerer_wall_thick"]
+        stat("Crown drum / steerer bending inertia (thick end)", round((ro**4 - ri**4) / (so**4 - si**4), 1), "x")
+        stat("Crown drum", f"OD {p['drum_od']:g} x {p['drum_wall']:g} wall, {L.gap:g} mm between the plates")
     stat("Not included", "weld/braze filler, crown race, star nut, axle, caliper bolts")
     stat("Axle to crown", p["axle_to_crown"], "mm")
     stat("Offset", p["offset"], "mm")

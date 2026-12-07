@@ -62,6 +62,9 @@ def build(length, width):                      # 1. build(**PARAMS)
 - **Mass:** give a part `options={"density": 4480}` (kg/m³) to get its mass from its volume, or `options={"mass_g": 12.5}`
   for an explicit mass. The parts table then shows a Mass column and a total, and the model's page shows the total in the
   header line. (Parts that overlap, e.g. welded joints, are counted twice: pass `mass_g` yourself if that matters.)
+- **Viewer-only parts:** `options={"drawing": False}` keeps a part in the 3D viewer (where every part has a show/hide checkbox) and in the
+  STEP/GLB/STL exports, but leaves it out of the SVG drawings, the exploded view, the preview PNG and the page's size and volume. Use it for
+  context geometry such as a head tube or a tyre.
 - **Custom info:** call `add_stat("Tyre clearance", 8.2, "mm")` in a model to add a row to its "Model info" table on the page
   and to the `cqp build` output. Stats are re-collected for every variant.
 - Files starting with `_` are helpers, not models. Models can import siblings in `models/`.

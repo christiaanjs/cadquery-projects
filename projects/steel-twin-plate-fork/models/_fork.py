@@ -341,6 +341,33 @@ def plate(p: dict, L: Layout, which: str) -> cq.Shape:
 
 
 # --------------------------------------------------------------------------------------------------
+# Crown drum (optional) and headset context geometry
+# --------------------------------------------------------------------------------------------------
+
+def drum(p: dict, L: Layout) -> cq.Shape:
+    """Thin-wall tube between the two plates, around the steerer (not touching it), butting both plate faces."""
+    ro = p["drum_od"] / 2
+    ri = ro - p["drum_wall"]
+    z_lo, z_hi = L.z_bot_plate[1], L.z_top_plate[0]
+    pts = [(ri, z_lo), (ro, z_lo), (ro, z_hi), (ri, z_hi)]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
+
+
+def headset(p: dict):
+    """Lower headset cup and the bottom of the head tube, for visual context only. Returns (cup, head_tube)."""
+    z0 = p["race_stack"]                      # crown race + bearing seat above the seat plane
+    ro, rb = p["cup_od"] / 2, p["cup_bore"] / 2
+    rt = p["ht_od"] / 2
+    z1 = z0 + p["cup_h"]
+    cup = (cq.Workplane("XZ").polyline([(rb, z0), (ro, z0), (ro, z0 + 4.0), (rt, z1), (rb, z1)]).close()
+           .revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    ht = (cq.Workplane("XZ").polyline([(rt - p["ht_wall"], z1), (rt, z1), (rt, z1 + p["ht_len"]),
+                                       (rt - p["ht_wall"], z1 + p["ht_len"])]).close()
+          .revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    return cup, ht
+
+
+# --------------------------------------------------------------------------------------------------
 # Flat-mount tab (left blade)
 # --------------------------------------------------------------------------------------------------
 
@@ -410,6 +437,8 @@ def build_all(p: dict):
         "dropout_left": dropout(p, L, 1),
         "dropout_right": dropout(p, L, -1),
     }
+    if p["drum_od"]:
+        parts["crown_drum"] = drum(p, L)
     tab, tinfo = disc_tab(p, L)
     parts["flat_mount_tab"] = tab
     return L, parts, tinfo

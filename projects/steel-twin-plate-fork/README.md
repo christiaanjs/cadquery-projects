@@ -63,7 +63,7 @@ The `plate-4mm` variant is lighter (about 35 g), and `tyre-45` shows how the cro
 
 ## Variants
 
-`bevel-cut`, `plate-4mm`, `tyre-45` and `32in-tapered` (see `project.toml`).
+`bevel-cut`, `plate-4mm`, `tyre-45`, `crown-drum` and `32in-tapered` (see `project.toml`).
 
 **`32in-tapered`:** 32 in wheel (686 mm bead seat) with a 62 mm (2.4 in) tyre, 814 mm OD, 65 mm offset, and the tapered steerer
 from drawing TBE-STR-28.6-1.5-39.8-2.4-450: 28.6 OD / 25.4 ID above a 60 mm taper, a welded Ø50 race ring, and 50 mm of Ø39.8 x 2.4
@@ -71,6 +71,30 @@ below it. The 50 mm section runs through both plates and the ring seats on the t
 (5 + 40 + 5), not sized from the tyre. Axle-to-crown is therefore chosen from the tyre: 462 mm gives 6.7 mm to the tyre against
 the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is cut to 200 mm (`tp_total_len`), i.e. 150 mm above the seat plane. At 462 mm the blade has to be cut to 431 mm, longer than the 420 mm Columbus
 stock, so this variant assumes the same blade section in a 480 mm length. That is an assumption, not a catalogue part.
+
+## Headset context and the crown drum
+
+For the straight steerer the 3D view also shows the **lower headset cup** (46 mm at its widest, tapering to the tube) and the bottom
+of a **36 mm head tube**. They are context only (`options={"drawing": False}`): each has its own show/hide checkbox in the viewer, and
+they are left out of the drawings, the mass and the page's size. `race_stack` (8 mm, an assumption) is the gap from the top of the upper
+plate to the underside of the cup, i.e. the crown race and its seal.
+
+Seen from the side, the crown is two 5 mm plates, which looks thin under a 36 mm tube and a 46 mm cup. The proposal, in variant
+**`crown-drum`**, is a **drum tube between the plates**: 38 x 1.2 mm, 29.5 mm tall, butt-welded to the inner face of each plate around the
+steerer (3.5 mm clear of it). The crown then reads as a 38 mm column, the middle of the 36 / 38 / 46 mm sequence, with the
+stack the same 39.5 mm tall as before.
+
+What it does structurally (from section properties, not FEA):
+
+- It closes the open space between the plates into a box. Bending from the steerer is reacted by the plates acting through the drum as
+  well as through the steerer, so it takes load off the steerer-to-plate welds, the usual cracking place.
+- Its bending inertia is about 1.6x that of the steerer's thick end (the page reports the ratio), for 32 g (1017 g total, +32 g).
+- It stiffens the plates against being pulled apart by braking loads on the blades.
+- It adds two circular weld seams per plate, and the plate/drum seam must be sealed or drained: it is a closed cavity around the steerer.
+
+Options if 38 mm looks wrong: `drum_od` up to 40 mm (plate boss is R21, so at most about 40 mm before the drum overhangs it), or
+`drum_wall` 1.6 for more stiffness. A conical drum (wider at the top plate) would flow better into the cup, but it needs a spun or machined part.
+Not modelled: crown race, bearing, or the clearance between the headset cup and the head tube's own wall.
 
 ## ASSUMPTIONS to check
 

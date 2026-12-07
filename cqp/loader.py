@@ -57,6 +57,17 @@ class Model:
     def compound(self) -> cq.Compound:
         return self.assembly.toCompound()
 
+    def drawing_parts(self) -> list[tuple[str, cq.Shape, cq.Color | None]]:
+        """Parts that appear in drawings: all except those shown with ``options={"drawing": False}``."""
+        return [(n, s, c) for n, s, c in self.parts() if (self.part_meta.get(n) or {}).get("drawing", True)]
+
+    def drawing_compound(self) -> cq.Compound:
+        """The compound the SVG drawings, previews and page summary use (viewer-only parts left out)."""
+        kept = self.drawing_parts()
+        if len(kept) == len(self.parts()):
+            return self.compound()
+        return cq.Compound.makeCompound([s for _, s, _ in kept])
+
     def parts(self) -> list[tuple[str, cq.Shape, cq.Color | None]]:
         """Leaf parts as (name, world-space shape, colour)."""
         out = []
@@ -64,7 +75,7 @@ class Model:
             if child.obj is None:
                 continue
             for i, shape in enumerate(child.shapes):
-                world = shape.located(child.loc) if child.loc is not None else shape
+                world = shape.moved(child.loc) if child.loc is not None else shape  # moved composes with the shape's own location
                 name = child.name if len(child.shapes) == 1 else f"{child.name}_{i}"
                 out.append((name, world, child.color))
         return out
