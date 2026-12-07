@@ -61,6 +61,7 @@ class Layout:
     s_top: float = 0.0          # axle -> blade upper end along the blade axis
     z_top_plate: tuple = (0.0, 0.0)
     z_bot_plate: tuple = (0.0, 0.0)
+    fillets: dict = field(default_factory=dict)   # plate -> (blade-side, steerer-side) fillet radius used
 
     @property
     def theta(self):  # fore-aft blade angle from the steerer axis, deg
@@ -298,7 +299,27 @@ def plate(p: dict, L: Layout, which: str) -> cq.Shape:
         ang = math.degrees(math.atan2(cy, cx))
         w = p["web_w"]
         body = body.union(cq.Workplane("XY").center(cx / 2, cy / 2).slot2D(dist + w, w, ang).extrude(t))
-    body = body.edges("|Z").fillet(p["corner_r"])  # every concave corner: steerer side and blade side alike
+    # Every concave corner, blade side then steerer side, same radius. The web/ellipse intersections are splines,
+    # which a "|Z" selector skips, so pick vertical edges by their extent. Two passes: one call with all of them fails.
+    def vertical(b, near_blade):
+        return [e for e in b.edges().vals()
+                if e.BoundingBox().zlen > 0.9 * t and e.BoundingBox().xlen < 0.05 and e.BoundingBox().ylen < 0.05
+                and (math.hypot(e.Center().x, e.Center().y) > p["steerer_boss_r"] + 2.0) == near_blade]
+
+    # The straight part of a web between its two corners can be short (large steerer boss, close blades), so the
+    # requested radii are shrunk until both fit.
+    base, k = body, 0
+    while True:
+        rb, rs = p["corner_r_blade"] * 0.85**k, p["corner_r"] * 0.85**k
+        try:
+            body = base.newObject(vertical(base, True)).fillet(rb)
+            body = body.newObject(vertical(body, False)).fillet(rs)
+            break
+        except Exception:
+            k += 1
+            if rs < 2.0:
+                raise
+    L.fillets[which] = (round(rb, 1), round(rs, 1))
     body = body.cut(cq.Workplane("XY").workplane(offset=-1).circle(ra).extrude(t + 2))
     body = body.translate((0, 0, z_lo))
 

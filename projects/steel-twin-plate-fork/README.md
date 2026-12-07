@@ -47,7 +47,7 @@ or caliper bolts.
   sized to the dropout plug plus `braze_gap`. The wall goes 1.2 -> 0.9 mm over 29 mm, stays 0.9 along the taper and thickens to
   1.2 at the tip. That is a simplification of "thickness before tapering".
 - **Plates:** a steerer boss (R21, carries a 40 mm crown race) joined to two blade bosses by 20 mm webs. Every concave corner, on the
-  steerer side and the blade side, has an R10 fillet. The open front and back edges between the bosses are the weight relief. Top and bottom plates differ because the blades move
+  steerer side and the blade side, has a fillet of up to R10 (`corner_r`, `corner_r_blade`). The radius is reduced automatically where the web is short, e.g. R7.2 on the 32 in plate, and the page reports the radii used. The open front and back edges between the bosses are the weight relief. Top and bottom plates differ because the blades move
   about 4 mm fore-aft between them. Plate holes are 0.15 mm larger per side than the tube.
 - **Flat mount:** two small round bosses (R6) on the rear of the left blade, bolt axes pointing back, 34 mm apart up the leg, each with a 4 mm
   gusset to the blade. Bolt spacing and face distance (21.1 mm behind the leg axis) are Verdone's flat-mount values for a 160 mm rotor; the first
@@ -69,8 +69,7 @@ The `plate-4mm` variant is lighter (about 35 g), and `tyre-45` shows how the cro
 from drawing TBE-STR-28.6-1.5-39.8-2.4-450: 28.6 OD / 25.4 ID above a 60 mm taper, a welded Ø50 race ring, and 50 mm of Ø39.8 x 2.4
 below it. The 50 mm section runs through both plates and the ring seats on the top plate, so the crown stack is fixed at 50 mm
 (5 + 40 + 5), not sized from the tyre. Axle-to-crown is therefore chosen from the tyre: 462 mm gives 6.7 mm to the tyre against
-the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is left at the drawing's full 450 mm
-(400 mm above the seat plane); cut it to suit. At 462 mm the blade has to be cut to 431 mm, longer than the 420 mm Columbus
+the 6 mm target (461 would give about 5.7). The steerer boss grows to R28 for the ring. The steerer is cut to 200 mm (`tp_total_len`), i.e. 150 mm above the seat plane. At 462 mm the blade has to be cut to 431 mm, longer than the 420 mm Columbus
 stock, so this variant assumes the same blade section in a 480 mm length. That is an assumption, not a catalogue part.
 
 ## ASSUMPTIONS to check

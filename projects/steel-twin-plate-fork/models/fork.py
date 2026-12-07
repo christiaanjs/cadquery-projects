@@ -68,7 +68,8 @@ PARAMS = {
     "steerer_boss_r": 21.0,     # carries a 40 mm crown race
     "blade_rim": 6.0,
     "web_w": 20.0,
-    "corner_r": 10.0,
+    "corner_r": 10.0,           # fillet on the steerer side of each web
+    "corner_r_blade": 10.0,     # fillet where each web meets its blade boss
     "blade_x_at_crown": 0.0,    # blade axis x at the middle of the crown stack
     "crown_half_spacing": None, # None: tyre half width + clearance + blade half minor axis
     # --- flat-mount disc brake (160 mm rotor, left blade) ---------------------------------------
@@ -158,6 +159,7 @@ def build(**kw):
     stat("Min gap tyre to fork (CAD)", round(gap, 1), "mm" if gap >= p["tyre_clearance"] - 0.05
          else "mm  BELOW TARGET")
     stat("Plate hole cut", p["hole_cut"])
+    stat("Plate web fillets, blade side / steerer side", " | ".join(f"{k}: {a:g} / {b:g}" for k, (a, b) in L.fillets.items()), "mm")
     stat("Part overlaps (should be 0)", round(sum(overlaps.values()), 2), "mm3")
 
     print(f"mass {total:.0f} g: " + ", ".join(f"{k} {v:.0f}" for k, v in grp.items()))
