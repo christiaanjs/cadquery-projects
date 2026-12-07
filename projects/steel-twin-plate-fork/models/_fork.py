@@ -513,8 +513,9 @@ def headset(p: dict):
     z1 = z0 + p["cup_h"]
     cup = (cq.Workplane("XZ").polyline([(rb, z0), (ro, z0), (ro, z0 + 4.0), (rt, z1), (rb, z1)]).close()
            .revolve(360, (0, 0, 0), (0, 1, 0)).val())
-    ht = (cq.Workplane("XZ").polyline([(rt - p["ht_wall"], z1), (rt, z1), (rt, z1 + p["ht_len"]),
-                                       (rt - p["ht_wall"], z1 + p["ht_len"])]).close()
+    ht_len = p["tp_ht_len"] if tap else p["ht_len"]
+    ht = (cq.Workplane("XZ").polyline([(rt - p["ht_wall"], z1), (rt, z1), (rt, z1 + ht_len),
+                                       (rt - p["ht_wall"], z1 + ht_len)]).close()
           .revolve(360, (0, 0, 0), (0, 1, 0)).val())
     return cup, ht
 

@@ -110,10 +110,11 @@ PARAMS = {
     "cup_h": 14.0,
     "ht_od": 36.0,
     "ht_wall": 1.5,
-    "ht_len": 60.0,
+    "ht_len": 165.0,
     "tp_cup_od": 56.0,          # tapered steerer: cup widest point / bore, head tube OD
     "tp_cup_bore": 42.0,
     "tp_ht_od": 46.0,
+    "tp_ht_len": 135.0,         # tapered-steerer head tube length
     # --- flat-mount disc brake (160 mm rotor, left blade) ---------------------------------------
     "fm_face": 21.075,          # Verdone flat mount, 160 rotor: caliper face this far behind the leg axis
     "fm_bolt1": 45.116,         # first bolt, measured up the leg from the axle

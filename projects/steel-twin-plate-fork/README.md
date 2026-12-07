@@ -74,7 +74,7 @@ stock, so this variant assumes the same blade section in a 480 mm length. That i
 
 ## Headset context and the crown drum
 
-The 3D view also shows the **lower headset cup** and the bottom of the **head tube**. They are context only
+The 3D view also shows the **lower headset cup** and the **head tube** (165 mm long on the 1 1/8" forks, 135 mm on the tapered one; `ht_len` / `tp_ht_len`). They are context only
 (`options={"drawing": False}`): each has its own show/hide checkbox in the viewer, and they are left out of the drawings, the mass and the
 page's size. The cup sits `race_stack` = 1 mm above the crown: the top of the upper plate on a straight steerer, or the top of the
 race ring on a tapered one.
