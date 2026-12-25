@@ -48,5 +48,54 @@
       "is-offset-148",
       "is-32-conversion"
     ]
+  },
+  {
+    "slug": "steel-twin-plate-fork",
+    "title": "Steel twin-plate fork",
+    "description": "Parametric chromoly disc fork: two laser-cut crown plates, straight raked blades (offset from blade angle), 410 axle-to-crown, 55 offset, 700c x 55, 12 mm thru-axle, flat mount.",
+    "tags": [
+      "bike",
+      "steel",
+      "fork"
+    ],
+    "thumb": "bevel-cut/fork-iso.svg",
+    "models": [
+      "fork"
+    ],
+    "variants": [
+      "bevel-cut",
+      "plate-4mm",
+      "tyre-45",
+      "32in-tapered",
+      "crown-drum",
+      "uni-700c",
+      "uni-32in",
+      "uni-700c-28"
+    ]
+  },
+  {
+    "slug": "titanium-fork",
+    "title": "Titanium fork (crowned / unicrown)",
+    "description": "Parametric 3Al-2.5V titanium disc-brake fork, 410 mm axle-to-crown, 55 mm offset, 12x100 thru-axle, 700c x 55. Both crown variants; FEA pipeline in fork/README.md.",
+    "tags": [
+      "bike",
+      "mechanical",
+      "fea"
+    ],
+    "thumb": "crowned-t12/fork-iso.svg",
+    "models": [
+      "fork"
+    ],
+    "variants": [
+      "crowned-t12",
+      "crowned-t14",
+      "unicrown-r90-t12",
+      "unicrown-r110-t12",
+      "unicrown-r130-t12",
+      "unicrown-r90-t14",
+      "unicrown-r110-t14",
+      "unicrown-r130-t14",
+      "drawing"
+    ]
   }
 ]
