@@ -31,6 +31,53 @@ class RenderError(Exception):
     pass
 
 
+@dataclass(frozen=True)
+class View:
+    """A camera for a drawing: ``direction`` points towards the viewer, ``right`` is the screen-right
+    axis (perpendicular to ``direction``); screen-up is ``cross(direction, right)``.
+
+    Build one from a viewing direction and an "up" hint with :meth:`looking`, which is the easy way
+    to get a view aligned with some part axis (the up hint is projected onto the screen plane).
+    """
+
+    direction: tuple[float, float, float]
+    right: tuple[float, float, float]
+    label: str | None = None
+    dimensions: bool = True  # overall width/height dimension lines
+
+    def __post_init__(self):
+        n, r = _norm(self.direction), _norm(self.right)
+        if abs(sum(a * b for a, b in zip(n, r, strict=True))) > 1e-6:
+            raise RenderError(f"view right axis {tuple(self.right)} is not perpendicular to direction "
+                              f"{tuple(self.direction)} (use View.looking(direction, up=...) instead)")
+        object.__setattr__(self, "direction", n)
+        object.__setattr__(self, "right", r)
+
+    @classmethod
+    def looking(cls, direction, up=(0.0, 0.0, 1.0), label=None, dimensions=True) -> View:
+        """View from ``direction`` (towards the viewer) with the screen-up as close to ``up`` as
+        possible. E.g. ``View.looking((cos a, 0, sin a), up=blade_axis)`` is a front view aligned
+        with a raked blade."""
+        n = _norm(direction)
+        r = _cross(up, n)
+        if sum(c * c for c in r) < 1e-12:
+            raise RenderError(f"view 'up' {tuple(up)} is parallel to the viewing direction {tuple(direction)}")
+        return cls(n, _norm(r), label, dimensions)
+
+
+def resolve_view(view, custom: dict[str, View] | None = None) -> View:
+    """A view name (custom views first, then the built-ins) or a :class:`View` -> a :class:`View`."""
+    if isinstance(view, View):
+        return view
+    if custom and view in custom:
+        return custom[view]
+    if view in VIEWS:
+        d, r = VIEWS[view]
+        return View(d, r, dimensions=view in ORTHO_VIEWS)
+    names = [*VIEWS, *(custom or {})]
+    raise RenderError(f"unknown view '{view}' (choose from {', '.join(names)})")
+
+
 def _cross(a, b):
     return (
         a[1] * b[2] - a[2] * b[1],
@@ -82,14 +129,13 @@ def split_reference(shape: cq.Shape) -> tuple[list[cq.Shape], list[cq.Shape]]:
     return solids, refs
 
 
-def _ax2(view):
+def _ax2(view: View):
     from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 
-    proj_dir, x_dir = VIEWS[view]
-    return gp_Ax2(gp_Pnt(), gp_Dir(*_norm(proj_dir)), gp_Dir(*_norm(x_dir)))
+    return gp_Ax2(gp_Pnt(), gp_Dir(*view.direction), gp_Dir(*view.right))
 
 
-def _project_reference(refs: list[cq.Shape], view: str):
+def _project_reference(refs: list[cq.Shape], view: View):
     """Edges of reference shapes projected without hidden-line removal."""
     from cadquery.occ_impl.exporters.svg import getPaths
     from cadquery.occ_impl.shapes import TOLERANCE, Compound, Shape
@@ -117,11 +163,10 @@ def _project_reference(refs: list[cq.Shape], view: str):
     return paths, Compound.makeCompound(shapes).BoundingBox()
 
 
-def project(shape: cq.Shape, view: str) -> Projection:
+def project(shape: cq.Shape, view, custom: dict[str, View] | None = None) -> Projection:
     """Project ``shape`` into 2D SVG path strings: hidden-line removal for solids,
-    plain wireframe for reference geometry (faces, edges)."""
-    if view not in VIEWS:
-        raise RenderError(f"unknown view '{view}' (choose from {', '.join(VIEWS)})")
+    plain wireframe for reference geometry (faces, edges). ``view`` is a name or a :class:`View`."""
+    view = resolve_view(view, custom)
     solids, refs = split_reference(shape)
     p = _project_solids(cq.Compound.makeCompound(solids), view) if solids else None
     if refs:
@@ -139,7 +184,7 @@ def project(shape: cq.Shape, view: str) -> Projection:
     return p
 
 
-def _project_solids(shape: cq.Shape, view: str) -> Projection:
+def _project_solids(shape: cq.Shape, view: View) -> Projection:
     """Hidden-line removal for solids."""
     from cadquery.occ_impl.exporters.svg import getPaths
     from cadquery.occ_impl.shapes import TOLERANCE, Compound, Shape
@@ -225,8 +270,9 @@ def _vdim(x, y1, y2, label):
 
 def render_svg(
     shape: cq.Shape,
-    view: str = "iso",
+    view: str | View = "iso",
     *,
+    views: dict[str, View] | None = None,
     title: str | None = None,
     unit_mm: float = 1.0,
     unit: str = "mm",
@@ -238,12 +284,15 @@ def render_svg(
     """Render one view as an SVG string. Geometry is expected in millimetres.
 
     ``unit_mm``/``unit`` only affect the labels (the project's display unit).
+    ``view`` is a built-in name, a name from ``views`` (custom views) or a :class:`View`.
     Orthographic views get overall dimension lines unless ``dimensions=False``.
     """
     bb = exact_bbox(shape)
-    p = project(shape, view)
+    v = resolve_view(view, views)
+    p = project(shape, v)
     if dimensions is None:
-        dimensions = view in ORTHO_VIEWS
+        dimensions = v.dimensions
+    view_name = view if isinstance(view, str) else (v.label or "custom")
 
     top_pad = 48 if title else 24
     pad_l, pad_r, pad_b = 24, (64 if dimensions else 24), (84 if dimensions else 56)
@@ -281,7 +330,7 @@ def render_svg(
         ann.append(_vdim(x2 + 26, yt, y1, fmt_len(p.height, unit_mm, unit)))
     caption = (
         f"Overall {fmt_len(bb.xlen, unit_mm, unit)} × {fmt_len(bb.ylen, unit_mm, unit)} × "
-        f"{fmt_len(bb.zlen, unit_mm, unit)}  (X × Y × Z)   view: {view}"
+        f"{fmt_len(bb.zlen, unit_mm, unit)}  (X × Y × Z)   view: {view_name}"
     )
     ann.append(
         f'<text x="{pad_l}" y="{height - 14}" fill="#555" font-size="12">{_esc(caption)}</text>'

@@ -13,17 +13,20 @@ dependencies = [
     "markdown>=3.5",
     "flask>=3.0",
     "watchdog>=4.0",
+    "numpy",
+    "pyyaml",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "numpy", "scipy", "pyyaml", "gmsh", "meshio", "pyvista", "matplotlib"]
 pyvista = ["pyvista", "numpy"]
+fork = ["numpy", "scipy", "pyyaml", "gmsh", "meshio", "pyvista", "matplotlib"]
 
 [project.scripts]
 cqp = "cqp.cli:main"
 
 [tool.setuptools]
-packages = ["cqp"]
+packages = ["cqp", "forkfea"]
 
 [tool.ruff]
 line-length = 100
@@ -35,6 +38,8 @@ ignore = ["E501"]  # long lines in embedded HTML/CSS
 # Model files are scripts: allow non-top imports / star-ish idioms there.
 [tool.ruff.lint.per-file-ignores]
 "projects/**" = ["E402", "F821", "E741", "B905"]
+"forkfea/**" = ["E741", "B905"]
+"tests/test_fork*.py" = ["E741"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

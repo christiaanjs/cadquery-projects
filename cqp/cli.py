@@ -89,7 +89,7 @@ def main(argv=None):
 
     s = sub.add_parser("render", help="write preview PNG(s) to projects/<slug>/")
     s.add_argument("slug")
-    s.add_argument("--view", action="append", help="iso, front, back, side, left, top, bottom")
+    s.add_argument("--view", action="append", help="iso, front, back, side, left, top, bottom, or a custom view (project.toml / add_view)")
     s.add_argument("--model")
     s.add_argument("--variant", help="apply a variant's parameters (default: PARAMS defaults)")
     s.set_defaults(fn=cmd_render)

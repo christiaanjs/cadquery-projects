@@ -1,0 +1,54 @@
+title = "Steel twin-plate fork"
+description = "Parametric chromoly disc fork: two laser-cut crown plates, straight raked blades (offset from blade angle), 410 axle-to-crown, 55 offset, 700c x 55, 12 mm thru-axle, flat mount."
+units = "mm"
+tags = ["bike", "steel", "fork"]
+views = ["iso", "front", "side", "top"]
+background = "#ffffff"
+
+[[variants]]
+slug = "bevel-cut"
+title = "Bevel-cut blade holes"
+description = "Blade holes cut with a tilted laser head, parallel to the blade axis (tighter fit than square-cut holes)."
+params = { hole_cut = "bevel" }
+
+[[variants]]
+slug = "plate-4mm"
+title = "4 mm plates"
+description = "Thinner crown plates: lighter, deeper gap between the plates for the same tyre clearance."
+params = { plate_t = 4.0 }
+
+[[variants]]
+slug = "tyre-45"
+title = "700c x 45 tyre"
+description = "Smaller tyre: more room under the crown, so the plate stack gets deeper."
+params = { tyre_width = 45.0 }
+
+[[variants]]
+slug = "32in-tapered"
+title = "32 in wheel x 2.4, tapered steerer"
+description = "686 mm bead seat, 62 mm tyre (814 mm OD), 65 mm offset, 462 mm axle-to-crown, tapered steerer (cut to 200 mm) with race ring. Round Ø28.6 Columbus FBRL16T520DSK001 blades (520 stock)."
+params = { axle_to_crown = 462.0, offset = 65.0, tyre_bead_dia = 686.0, tyre_width = 62.0, tyre_od = 814.0, steerer_style = "tapered", tp_total_len = 200.0, steerer_boss_r = 28.0, blade_profile = "round", blade_round_od = 28.6, blade_major = 28.6, blade_minor = 28.6, blade_tip_od = 18.3, blade_tip_straight = 15.0, blade_tip_bore = 12.1, blade_taper_len = 275.0, blade_stock_len = 520.0, blade_wall_top = 1.2, blade_wall_taper = 1.0, blade_wall_transition = 40.0, blade_wall_top_len = 220.0 }
+
+[[variants]]
+slug = "crown-drum"
+title = "Conical crown drum (40 mm at the top plate)"
+description = "Baseline plus a conical drum tube between the crown plates: 40 mm at the top plate, flowing into the 46 mm cup and 36 mm head tube, narrowing to 33 mm at the lower plate. Also closes the plates into a box around the steerer."
+params = { drum_od = 40.0, drum_od_bottom = 33.0 }
+
+[[variants]]
+slug = "uni-700c"
+title = "Unicrown, 700c x 55, Columbus 25.4 blades"
+description = "Bent round blades (FBRN16U410DSK002: 25.4 -> 14, R80) run into a conical head round the 28.6 steerer, instead of crown plates."
+params = { crown_style = "unicrown", blade_round_od = 25.4, blade_tip_od = 14.0, blade_taper_len = 220.0, blade_stock_len = 465.0, blade_wall_top = 1.2, blade_wall_taper = 0.9, blade_wall_transition = 40.0, blade_wall_top_len = 200.0 }
+
+[[variants]]
+slug = "uni-32in"
+title = "Unicrown, 32 in x 2.4, Columbus 28.6 blades, tapered steerer"
+description = "Bent round blades (FBRL16U440DSK001: 28.6 -> 18.3, R80) into a conical head round the tapered steerer's 39.8 section, under its Ø50 race ring."
+params = { crown_style = "unicrown", axle_to_crown = 451.0, offset = 65.0, tyre_bead_dia = 686.0, tyre_width = 62.0, tyre_od = 814.0, steerer_style = "tapered", tp_total_len = 200.0, blade_round_od = 28.6, blade_tip_od = 18.3, blade_tip_straight = 15.0, blade_tip_bore = 12.1, blade_taper_len = 275.0, blade_stock_len = 520.0, blade_wall_top = 1.2, blade_wall_taper = 1.0, blade_wall_transition = 40.0, blade_wall_top_len = 220.0, uni_cone_od_top = 50.0, uni_cone_od_bottom = 44.0, uni_wall = 2.0, uni_head_h = 40.0, tp_lower_len = 40.0 }
+
+[[variants]]
+slug = "uni-700c-28"
+title = "Unicrown, 700c x 55, Columbus 28.6 blades"
+description = "As uni-700c but with the heavier Ø28.6 Columbus FBRL16U440DSK001 blades (as on the 32 in fork) and a slightly taller head."
+params = { crown_style = "unicrown", blade_round_od = 28.6, blade_tip_od = 18.3, blade_tip_straight = 15.0, blade_tip_bore = 12.1, blade_taper_len = 275.0, blade_stock_len = 520.0, blade_wall_top = 1.2, blade_wall_taper = 1.0, blade_wall_transition = 40.0, blade_wall_top_len = 220.0, uni_head_h = 40.0, axle_to_crown = 410.5 }

@@ -1,0 +1,393 @@
+{
+ "tag": "unicrown_w1.4_R110",
+ "params": {
+  "variant": "unicrown",
+  "wall": 1.4,
+  "bend_radius": 110,
+  "head_wall": 2.0
+ },
+ "material": "steel",
+ "scale": 1.0,
+ "mesh": {
+  "n_nodes": 325829,
+  "n_tets": 180283,
+  "min_sicn": 0.0006551753301419447,
+  "mean_edge": 2.178392690286883,
+  "mesh_volume_mm3": 214060.06430799162,
+  "cad_volume_mm3": 214217.85896159618,
+  "scale": 1.0,
+  "wall_over_edge": 0.642675678376256,
+  "algorithm_2d": 6,
+  "attempts": 1,
+  "size_head": 1.4
+ },
+ "bicycle_class": "city_trekking",
+ "static_bending_N": 1000,
+ "through_wall": {
+  "median": 3.0,
+  "min": 2,
+  "max": 4
+ },
+ "mass_kg": 1.68161019284853,
+ "mesh_s": 24.715346097946167,
+ "cases": {
+  "static_bending": {
+   "axle_defl_mm": 8.395672977396584,
+   "axle_disp": [
+    8.319012,
+    -0.0011020499999999933,
+    1.131973
+   ],
+   "beam_defl_mm": 8.057705921297417,
+   "beam_over_solid": 0.9597450904758837,
+   "table": [
+    {
+     "region": "body",
+     "n_elem": 106365,
+     "n_excluded": 4995,
+     "peak_vm": 1295.2937894203608,
+     "peak_vm_all": 1295.2937894203608,
+     "peak_vm_hs": 1295.2937894203608,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_L_dropout",
+     "n_elem": 6423,
+     "n_excluded": 286,
+     "peak_vm": 135.65701833214055,
+     "peak_vm_all": 135.65701833214055,
+     "peak_vm_hs": 135.65701833214055,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_R_dropout",
+     "n_elem": 6719,
+     "n_excluded": 290,
+     "peak_vm": 139.04614445636514,
+     "peak_vm_all": 139.04614445636514,
+     "peak_vm_hs": 139.04614445636514,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_ring_steerer",
+     "n_elem": 5513,
+     "n_excluded": 2136,
+     "peak_vm": 465.7686846025686,
+     "peak_vm_all": 631.5812184321368,
+     "peak_vm_hs": 465.7686846025686,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_tab_blade",
+     "n_elem": 5718,
+     "n_excluded": 166,
+     "peak_vm": 55.01049292347615,
+     "peak_vm_all": 55.01049292347615,
+     "peak_vm_hs": 47.6115396948527,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_L_head",
+     "n_elem": 20827,
+     "n_excluded": 0,
+     "peak_vm": 1434.663085702166,
+     "peak_vm_all": 1434.663085702166,
+     "peak_vm_hs": 1434.663085702166,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_R_head",
+     "n_elem": 20845,
+     "n_excluded": 0,
+     "peak_vm": 1405.5135789967237,
+     "peak_vm_all": 1405.5135789967237,
+     "peak_vm_hs": 1405.5135789967237,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "bend_outer",
+     "n_elem": 8680,
+     "n_excluded": 0,
+     "peak_vm": 269.72013977040183,
+     "peak_vm_all": 269.72013977040183,
+     "peak_vm_hs": 269.72013977040183,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    }
+   ],
+   "solve_s": 115.99946546554565,
+   "haz_vm_hs": 1434.663085702166,
+   "haz_util_hs": null,
+   "body_vm": 1295.2937894203608,
+   "body_util": null,
+   "haz_vm": 1434.663085702166,
+   "haz_region": "haz_blade_L_head",
+   "haz_util": null,
+   "bend_vm": 269.72013977040183,
+   "bend_util": null,
+   "applied": {
+    "axle_force": [
+     1000.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "braking": {
+   "axle_defl_mm": 8.395672977396584,
+   "axle_disp": [
+    -8.319012,
+    0.0011020499999999933,
+    -1.131973
+   ],
+   "beam_defl_mm": 8.057705921297417,
+   "beam_over_solid": 0.9597450904758837,
+   "table": [
+    {
+     "region": "body",
+     "n_elem": 106365,
+     "n_excluded": 4995,
+     "peak_vm": 1295.2937894203608,
+     "peak_vm_all": 1295.2937894203608,
+     "peak_vm_hs": 1295.2937894203608,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_L_dropout",
+     "n_elem": 6423,
+     "n_excluded": 286,
+     "peak_vm": 135.65701833214055,
+     "peak_vm_all": 135.65701833214055,
+     "peak_vm_hs": 135.65701833214055,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_R_dropout",
+     "n_elem": 6719,
+     "n_excluded": 290,
+     "peak_vm": 139.04614445636514,
+     "peak_vm_all": 139.04614445636514,
+     "peak_vm_hs": 139.04614445636514,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_ring_steerer",
+     "n_elem": 5513,
+     "n_excluded": 2136,
+     "peak_vm": 465.7686846025686,
+     "peak_vm_all": 631.5812184321368,
+     "peak_vm_hs": 465.7686846025686,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_tab_blade",
+     "n_elem": 5718,
+     "n_excluded": 166,
+     "peak_vm": 55.01049292347615,
+     "peak_vm_all": 55.01049292347615,
+     "peak_vm_hs": 47.6115396948527,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_L_head",
+     "n_elem": 20827,
+     "n_excluded": 0,
+     "peak_vm": 1434.663085702166,
+     "peak_vm_all": 1434.663085702166,
+     "peak_vm_hs": 1434.663085702166,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_R_head",
+     "n_elem": 20845,
+     "n_excluded": 0,
+     "peak_vm": 1405.5135789967237,
+     "peak_vm_all": 1405.5135789967237,
+     "peak_vm_hs": 1405.5135789967237,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "bend_outer",
+     "n_elem": 8680,
+     "n_excluded": 0,
+     "peak_vm": 269.72013977040183,
+     "peak_vm_all": 269.72013977040183,
+     "peak_vm_hs": 269.72013977040183,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    }
+   ],
+   "solve_s": 109.85034966468811,
+   "haz_vm_hs": 1434.663085702166,
+   "haz_util_hs": null,
+   "body_vm": 1295.2937894203608,
+   "body_util": null,
+   "haz_vm": 1434.663085702166,
+   "haz_region": "haz_blade_L_head",
+   "haz_util": null,
+   "bend_vm": 269.72013977040183,
+   "bend_util": null,
+   "applied": {
+    "axle_force": [
+     -1000.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "disc_brake": {
+   "axle_defl_mm": 17.50825985155904,
+   "axle_disp": [
+    -17.34584,
+    -0.003536849999999994,
+    -2.3792825
+   ],
+   "beam_defl_mm": 16.754905333218193,
+   "beam_over_solid": 0.9569714794772273,
+   "table": [
+    {
+     "region": "body",
+     "n_elem": 106365,
+     "n_excluded": 4995,
+     "peak_vm": 2630.8612177494297,
+     "peak_vm_all": 2630.8612177494297,
+     "peak_vm_hs": 2630.8612177494297,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_L_dropout",
+     "n_elem": 6423,
+     "n_excluded": 286,
+     "peak_vm": 1382.3903744225584,
+     "peak_vm_all": 1382.3903744225584,
+     "peak_vm_hs": 1382.3903744225584,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_R_dropout",
+     "n_elem": 6719,
+     "n_excluded": 290,
+     "peak_vm": 139.04629496833678,
+     "peak_vm_all": 139.04629496833678,
+     "peak_vm_hs": 139.04629496833678,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_ring_steerer",
+     "n_elem": 5513,
+     "n_excluded": 2136,
+     "peak_vm": 908.4676923634868,
+     "peak_vm_all": 1168.1831483508156,
+     "peak_vm_hs": 908.4676923634868,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_tab_blade",
+     "n_elem": 5718,
+     "n_excluded": 166,
+     "peak_vm": 2395.6215419977007,
+     "peak_vm_all": 2395.6215419977007,
+     "peak_vm_hs": 1320.8165170107136,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_L_head",
+     "n_elem": 20827,
+     "n_excluded": 0,
+     "peak_vm": 3637.0073319856137,
+     "peak_vm_all": 3637.0073319856137,
+     "peak_vm_hs": 3637.0073319856137,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "haz_blade_R_head",
+     "n_elem": 20845,
+     "n_excluded": 0,
+     "peak_vm": 1967.4965121754242,
+     "peak_vm_all": 1967.4965121754242,
+     "peak_vm_hs": 1967.4965121754242,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    },
+    {
+     "region": "bend_outer",
+     "n_elem": 8680,
+     "n_excluded": 0,
+     "peak_vm": 824.7225375158605,
+     "peak_vm_all": 824.7225375158605,
+     "peak_vm_hs": 824.7225375158605,
+     "util_hs": null,
+     "yield_mpa": null,
+     "utilisation": null
+    }
+   ],
+   "solve_s": 115.7591278553009,
+   "haz_vm_hs": 3637.0073319856137,
+   "haz_util_hs": null,
+   "body_vm": 2630.8612177494297,
+   "body_util": null,
+   "haz_vm": 3637.0073319856137,
+   "haz_region": "haz_blade_L_head",
+   "haz_util": null,
+   "bend_vm": 824.7225375158605,
+   "bend_util": null,
+   "applied": {
+    "axle_force": [
+     -4614.101326064577,
+     0.0,
+     -3614.101326064576
+    ],
+    "caliper_force": [
+     3614.101326064577,
+     -0.0,
+     3614.101326064576
+    ],
+    "F_cal": 5111.111111111111
+   }
+  }
+ },
+ "total_s": 376.5986065864563
+}

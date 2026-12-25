@@ -1,0 +1,107 @@
+# All dimensions in mm, angles in degrees, forces in N, stresses in MPa.
+# Frame: steerer axis = +Z (up), +X = forward (direction of travel), +Y = left. Origin on the
+# steerer axis at the crown-race seat plane (z = 0). Everything is built in this steerer frame;
+# the head angle does not matter for the fork-only tests.
+# Items marked ASSUMPTION are not in the brief: they were needed to close the geometry
+# and are listed in the README. Change them freely; they are not part of the agreed baseline.
+
+variant: unicrown          # crowned | unicrown
+
+steerer:
+  od: 28.6
+  length: 350              # uncut tube length (informational)
+  cut_length: 250          # length actually used, measured from the lower end
+  wall_lower: 2.5          # over the bottom `lower_len`
+  lower_len: 120
+  taper_len: 50            # linear taper wall_lower -> wall_upper
+  wall_upper: 2.0
+
+blades:
+  od: 31.8
+  wall: 1.4                # options: 1.2, 1.4
+  wall_options: [1.2, 1.4]
+  centre_spacing: null     # blade centreline-to-centreline spacing; null = derived from tyre width + clearance and hub width
+
+geometry:
+  axle_to_crown: 410       # axle centre to crown-race seat plane, measured along the steerer axis
+  offset: 55               # perpendicular distance, steerer axis to axle
+  hub_width: 100           # thru-axle hub, dropout inner faces 100 apart
+  axle_diameter: 12
+  tyre_width: 55           # 700c x 55
+  tyre_clearance: 6        # ASSUMPTION: radial clearance tyre -> blade inner surface
+
+dropout:
+  style: hooded            # hooded: thin axle flange + thin sleeve (hood) wrapping the blade end, as in machined Ti hooded dropouts
+                           # forged: funnel flaring to a weld land + round boss round the axle (earlier, heavy: ~137 g each)
+                           # plug: plain round plug of the blade OD (earliest simplification)
+  plug_length: 8           # ASSUMPTION: blade start (hooded: sleeve bottom; forged/plug: dropout top) above the axle line, along the blade
+  hood_od: 35              # hooded: sleeve outer diameter = flange diameter (35 mm OD / 35 mm flange width)
+  flange_thickness: 5.4    # ASSUMPTION: hooded: axle flange thickness (tuned so a pair weighs ~56 g, the quoted weight)
+  hood_length: 14          # ASSUMPTION: hooded: sleeve height along the blade at its mid rim
+  hood_cut_angle: 25       # ASSUMPTION: hooded: oblique cut of the sleeve rim (deg); rear of the hood is the tallest
+  below_axle: 12           # plug style only: plug extends this far below the axle line
+  top_diameter: 38         # forged: funnel diameter at the weld plane (drawing: 38)
+  boss_diameter: 34.9      # forged: round boss around the axle (drawing: 34.9)
+
+bearings:
+  spacing: 150             # lower to upper headset bearing, centre to centre
+  lower_offset: 24         # ASSUMPTION: seat plane to lower bearing centre (race ring 10 + crown race + bearing seat)
+  width: 10                # ASSUMPTION: axial width of the constrained band on the steerer
+
+crowned:                   # machined Ti crown, steerer + blades welded in (blade sockets run the full crown height)
+  crown_height: 24         # ASSUMPTION: block height below the seat plane
+  boss_wall: 3             # ASSUMPTION: material around the blade / steerer sockets
+  bridge_depth: 30         # ASSUMPTION: fore-aft depth of the solid bridge between the bosses
+
+unicrown:
+  bend_radius: 110         # centreline radius of the blade bend
+  head_od: 50              # central Ø50 crown head round the steerer that the blade arches weld into (drawing: Ø50)
+  head_height: 50          # ASSUMPTION: head height below the seat plane = steerer insertion (drawing: 46; 50 so R130 blade ends fit)
+  head_wall: 2.0           # ASSUMPTION: shell thickness of the hollow head (sides, top cap, tyre-clearance bottom); 0 = solid
+  blade_top_margin: 1.0    # blade end's highest point sits this far below the seat plane (a tangent contact with the head top face breaks the booleans)
+  head_inset: 7            # ASSUMPTION: blade centreline ends this far inside the head surface (tube end buried in the head)
+  solid_end_margin: 3      # ASSUMPTION: bore stops where the blade clears the steerer by this much
+
+race_seat:                 # crown-race seat: integral spigot on top of the head / crown block
+  od: 30                   # drawing: Ø30 +0.1/0 (1-1/8" crown race seat)
+  height: 10               # drawing: 10 above the seat plane z = 0
+  embed: 0                 # spigot starts at the seat plane (the head ends there)
+
+disc:
+  rotor_diameter: 160
+  caliper_angle: 135       # ASSUMPTION: caliper position, degrees from forward about the axle (behind/above)
+  mount_radius: 72         # ASSUMPTION: distance axle -> centre of the tab mounting face
+  tab_length: 30           # ASSUMPTION: tab extension behind the blade surface
+  tab_width: 24            # ASSUMPTION
+  tab_height: 24           # ASSUMPTION
+  tab_thickness_y: 6      # ASSUMPTION
+
+wheel:
+  torque_arm: 368          # mm, disc/hub brake test torque arm for 700c (user-supplied, TBIS 4210-6:2025; UNVERIFIED vs ISO)
+  tyre_outer_diameter: 722 # drawing: 722 (700x55C); tyre section only, for the clearance view
+  tyre_section_half_angle_deg: 40   # ASSUMPTION: angular half-extent of the tyre arc drawn over the crown
+
+haz:
+  width: 10                # +/- this distance either side of every weld line
+
+thinning:
+  factor: 0.12             # outer wall of unicrown bends is (1 - factor) * nominal
+
+mesh:
+  size_far: 4.0            # element size away from welds (mm)
+  size_weld: 1.6           # element size near weld lines / bends
+  size_head: 1.4           # element size in the thin-walled unicrown head volume (mm; head wall is 2.0)
+  refine_dist: 9           # distance over which size_weld applies around weld lines
+  algorithm_2d: 6          # gmsh 2D algorithm (6 frontal-Delaunay; 5 Delaunay, 1 MeshAdapt, 8 frontal-Delaunay quads)
+  high_order_optimize: 1   # gmsh high-order optimiser (1 = on; it can abort on sliver geometry, then use 0)
+  max_tets: 205000         # meshes above this are rejected (the direct solver runs out of memory above ~210k tets)
+  order: 2                 # quadratic tetrahedra
+
+post:
+  toe_exclude_mm: 2        # 'hot-spot' peaks additionally leave out elements closer than this to a weld line
+                           # (the bonded sharp weld toe is a stress singularity: the raw peak never converges)
+  exclude_mm: 8            # elements within this distance of a constraint / load application are left out of the
+                           # reported peak stresses (St. Venant keep-out); the raw peak is reported alongside
+
+test:
+  bicycle_class: city_trekking   # ASSUMPTION: city_trekking | mountain | racing (selects the loads.yaml force set)
